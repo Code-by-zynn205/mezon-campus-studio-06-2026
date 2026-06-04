@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+.next/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/settings.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Prisma
+prisma/migrations/
+
+# Misc
+test-pinata.js
+plan.md
+cysco/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+blockchain/.cache/
+blockchain/.hardhat-cache/
+ai-service/runs/
+ai-service/test_videos/
+ai-service/shrimp_cutouts_raw/
+model/model1/*.pt
+model/model2/*.pt
+model/model2/*.onnx
+backend/src/modules/test/
+backend/src/test-files/
