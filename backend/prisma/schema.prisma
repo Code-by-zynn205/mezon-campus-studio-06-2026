@@ -1,0 +1,333 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  FARMER
+  BUYER
+  USER
+}
+
+model user {
+  id                   Int      @id @default(autoincrement())
+  full_name            String?
+  email                String?     @unique
+  role                 Role
+  wallet_address       String      @unique
+  nonce                String?
+  nonce_expires_at     DateTime?
+  phone                String?
+  company              String?
+  country              String?
+  tax_code             String?
+  business_license_no  String?
+  legal_representative String?
+  headquarters_address String?
+  bank_name            String?
+  bank_account_no      String?
+  is_locked            Boolean     @default(false)
+  created_at           DateTime    @default(now())
+  ShrimpLots           ShrimpLot[]
+  orders               Order[]
+  reviews              review[]
+
+  farmer_application FarmerApplication?
+
+  @@index([role])
+  @@index([created_at])
+  @@index([tax_code])
+}
+
+enum ShrimpLot_status {
+  DRAFT
+  AI_ANALYZED
+  LISTED
+  LOCKED
+  SOLD
+  COMPLETED
+  HIDDEN
+}
+
+model ShrimpLot {
+  id                   Int           @id @default(autoincrement())
+  farmer_id            Int
+  lote_code            String           @unique
+  title                String
+  shrimp_type          String
+  shrimp_stage         String           @default("commercial")
+  batch_code           String?
+  pond_code            String?
+  province             String?
+  description          String
+  quantity             Decimal
+  min_order_quantity   Decimal?
+  unit                 String
+  price                Decimal
+  currency             String
+  pricing_mode         String           @default("MARKET_PEGGED")
+  seller_margin_pct    Decimal          @default(8)
+  base_market_price    Decimal?
+  price_change_pct     Decimal?
+  last_price_sync_at   DateTime?
+  ai_predicted_species String?
+  vat_percent          Decimal          @default(0)
+  packaging_spec       String?
+  cold_chain_temp      String?
+  incoterm             String?
+  moisture_glaze_pct   Decimal?
+  salinity_ppt         Decimal?
+  quarantine_cert_no   String?
+  harvest_date         DateTime
+  origin               String
+  export_certification String?
+  certificate_cid      String?
+  certificate_url      String?
+  status               ShrimpLot_status
+  created_at           DateTime         @default(now())
+
+  user               user                @relation(fields: [farmer_id], references: [id])
+  lot_media          lot_media[]
+  ai_analysis        ai_analysis?
+  ipfs_metadata      ipfs_metadata?
+  blockchain_records blockchain_records?
+  orders             Order[]
+
+  @@index([status])
+  @@index([shrimp_type])
+  @@index([created_at])
+}
+
+enum media_type {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  AUDIO
+  OTHER
+}
+
+model lot_media {
+  id           Int     @id @default(autoincrement())
+  lot_id       Int
+  media_type   media_type
+  file_url     String
+  thumbail_url String?
+  created_at   DateTime   @default(now())
+
+  ShrimpLot ShrimpLot @relation(fields: [lot_id], references: [id])
+}
+
+model ai_analysis {
+  id              Int   @id @default(autoincrement())
+  lot_id          Int   @unique
+  model_name      String
+  model_version   String
+  shrimp_count    Int
+  confidence      Decimal
+  quality_grade   String
+  average_size    Decimal
+  processing_time Decimal
+  ai_result       Json
+  analyzed_at     DateTime @default(now())
+
+  ShrimpLot ShrimpLot @relation(fields: [lot_id], references: [id])
+}
+
+model ipfs_metadata {
+  id              Int   @id @default(autoincrement())
+  lot_id          Int   @unique
+  cid             String
+  metadata_uri    String?
+  video_cid       String?
+  image_cid       String?
+  certificate_cid String?
+  uploaded_at     DateTime @default(now())
+
+  ShrimpLot ShrimpLot @relation(fields: [lot_id], references: [id])
+}
+
+enum Ai_analysis_status {
+  PENDING
+  CONFIRMED
+}
+
+model blockchain_records {
+  id             Int            @id @default(autoincrement())
+  lot_id         Int            @unique
+  network        String
+  smart_contract String
+  tx_hash        String?
+  block_number   Int
+  metadate_hash  String
+  status         Blockchain_status
+  created_at     DateTime          @default(now())
+
+  ShrimpLot ShrimpLot @relation(fields: [lot_id], references: [id])
+}
+
+enum Blockchain_status {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum Order_status {
+  PENDING
+  SOLD_OUT
+  ESCROW
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+model Order {
+  id                      Int       @id @default(autoincrement())
+  order_code              String?      @unique
+  lot_id                  Int
+  buyer_id                Int
+  quantity                Decimal
+  unit_price              Decimal?
+  subtotal_amount         Decimal?
+  vat_amount              Decimal?
+  total_amount            Decimal
+  currency                String
+  shipping_address        String?
+  recipient_name          String?
+  recipient_phone         String?
+  requested_delivery_date DateTime?
+  invoice_company_name    String?
+  invoice_tax_code        String?
+  invoice_address         String?
+  logistics_partner       String?
+  tracking_code           String?
+  notes                   String?
+  order_status            Order_status
+  created_at              DateTime     @default(now())
+
+  ShrimpLot ShrimpLot @relation(fields: [lot_id], references: [id])
+  user      user      @relation(fields: [buyer_id], references: [id])
+
+  escrow_transactions escrow_transactions?
+  review              review?
+
+  @@index([buyer_id])
+  @@index([lot_id])
+  @@index([order_status])
+}
+
+enum Escrow_status {
+  LOCKED
+  RELEASED
+  REFUNDED
+}
+
+model escrow_transactions {
+  id               Int        @id @default(autoincrement())
+  order_id         Int        @unique
+  contract_address String
+  tx_lock          String
+  tx_release       String?
+  tx_refund        String?
+  escrow_amount    Decimal
+  network          String
+  status           Escrow_status
+  locked_at        DateTime      @default(now())
+  released_at      DateTime?
+
+  Order Order @relation(fields: [order_id], references: [id])
+}
+
+model review {
+  id         Int   @id @default(autoincrement())
+  order_id   Int   @unique
+  buyer_id   Int
+  rating     Int
+  comment    String
+  created_at DateTime @default(now())
+
+  Order Order @relation(fields: [order_id], references: [id])
+  user  user  @relation(fields: [buyer_id], references: [id])
+}
+
+enum FarmerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model FarmerApplication {
+  id      Int                  @id @default(autoincrement())
+  user_id Int                  @unique
+  status  FarmerApplicationStatus @default(PENDING)
+
+  farm_name            String?
+  farm_address         String?
+  farm_description     String?
+  tax_code             String?
+  business_license_no  String?
+  pond_code            String?
+  farming_area_ha      Decimal?
+  vietgap_cert_no      String?
+  annual_capacity_tons Decimal?
+
+  phone String?
+  email String?
+
+  submitted_at     DateTime  @default(now())
+  reviewed_at      DateTime?
+  reviewed_by      Int?
+  rejection_reason String?
+
+  user user @relation(fields: [user_id], references: [id])
+
+  @@index([status])
+  @@index([submitted_at])
+}
+
+model market_scrape_runs {
+  id                 Int      @id @default(autoincrement())
+  trigger_type       String   @default("CRON_5AM")
+  provider           String
+  status             String   @default("SUCCESS")
+  evidence_hash      String
+  sources            Json
+  raw_excerpt        String
+  ai_metadata        Json?
+  prices_snapshot    Json
+  lot_adjustments    Json?
+  lots_updated_count Int      @default(0)
+  duration_ms        Int      @default(0)
+  scraped_at         DateTime @default(now())
+
+  market_prices market_prices[]
+
+  @@index([scraped_at])
+}
+
+model market_prices {
+  id             Int      @id @default(autoincrement())
+  shrimp_type    String
+  size_tier      String
+  min_size_val   Decimal?
+  max_size_val   Decimal?
+  province       String
+  price_vnd      Decimal
+  prev_price_vnd Decimal?
+  change_pct     Decimal?
+  unit           String   @default("kg")
+  source_name    String?
+  source_url     String?
+  run_id         Int?
+  updated_at     DateTime @default(now())
+
+  run market_scrape_runs? @relation(fields: [run_id], references: [id])
+
+  @@unique([shrimp_type, size_tier])
+  @@index([shrimp_type])
+}
