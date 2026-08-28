@@ -1,0 +1,34 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.env/
+
+# IDEs
+.idea/
+.vscode/
+
+# Environment variables
+.env
+
+# Model weights (ignore backup checkpoints, keep active production weights < 25MB)
+weights/*
+*.pt
+*.pth
+*.h5
+*.onnx
+!weights/best_yolo11s_v7_realdata.pt
+!weights/best_species_yolo11n_cls.pt
+
+# Training runs & heavy raw video benchmarks (>100MB)
+runs/
+test_videos/
+shrimp_cutouts_raw/
+
+# Testing & Ultralytics local cache
+.pytest_cache/
+.ultralytics/
