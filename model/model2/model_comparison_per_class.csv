@@ -1,0 +1,5 @@
+﻿Model,Lớp,Precision,Recall,F1-score,Support
+ResNet50,segar,1.0,0.9425,0.9704,87
+ResNet50,tidak_segar,0.9576,1.0,0.9784,113
+EfficientNet-B0,segar,1.0,0.977,0.9884,87
+EfficientNet-B0,tidak_segar,0.9826,1.0,0.9912,113
