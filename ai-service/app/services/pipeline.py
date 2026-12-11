@@ -1,3 +1,20 @@
+"""
+================================================================================
+SHRIMPCHAIN AI PIPELINE — THUẬT TOÁN ĐẾM TÔM & XỬ LÝ CHỒNG LẤN / CHỐNG ĐẾM TRÙNG
+================================================================================
+1. Video Băng chuyền (Tôm thương phẩm):
+   - Phát hiện từng cá thể bằng YOLO11s-V7 (imgsz=960) kết hợp ByteTrack & _shifted_iou()
+     (tính IoU có bù vận tốc dịch chuyển băng chuyền) để giữ 1 trackId duy nhất xuyên suốt.
+   - Đếm qua vạch tự động (Auto-Axis CrossX/CrossY): mỗi trackId chỉ cộng +1 ĐÚNG 1 LẦN
+     khi tâm cá thể cắt qua vạch -> tuyệt đối không đếm trùng qua nhiều khung hình.
+
+2. Ảnh tĩnh Khay Tôm giống (Post-Larvae mật độ dày 70–220 con/khay):
+   - Cắt lưới 2x2 độ phân giải cao (detect_shrimp_tiled / 1280px Tiling) để không mất tôm nhỏ.
+   - Khử trùng lặp mép ô lưới & chồng lấn bằng cluster_rescue_nms + 3 điều kiện:
+     IoU >= 0.28 hoặc IoS >= 0.58 hoặc khoảng cách tâm < 0.36 * đường chéo -> xóa khung vẽ
+     trùng trên 1 con nhưng vẫn giữ nguyên 2 con nằm sát/chồng nhẹ lên nhau.
+================================================================================
+"""
 import logging
 import math
 import os
@@ -817,6 +834,10 @@ def _fuse_conveyor_temporal_proposals(
             iou = inter / (ea + ya - inter + 1e-6)
             ios = inter / (min(ea, ya) + 1e-6)
             cdist = math.hypot(ecx - ycx, ecy - ycy)
+            # [CHỐNG ĐẾM TRÙNG & XỬ LÝ CHỒNG LẤN] Gộp khung trùng trên cùng 1 con tôm nếu:
+            # - IoU >= 0.28 (trùng diện tích giao/hợp >= 28%), HOẶC
+            # - IoS >= 0.58 (1 khung nằm lọt >= 58% trong khung kia), HOẶC
+            # - Khoảng cách tâm < 36% đường chéo -> không đếm 1 con thành 2 nhưng vẫn giữ 2 con sát nhau.
             if iou >= 0.28 or ios >= 0.58 or cdist < 0.36 * min(ed, yd_diag):
                 covered = True
                 break
@@ -1033,6 +1054,8 @@ def _decide_axis(
     return chosen, valid_tracks, sum_abs_dx, sum_abs_dy, coherence
 
 
+# [THEO DÕI BĂNG CHUYỀN & CHỐNG ĐẾM TRÙNG] Tính IoU có bù vector dịch chuyển (dx, dy) của băng chuyền
+# giúp giữ nguyên 1 trackId duy nhất cho mỗi con tôm qua các frame liên tiếp -> mỗi con chỉ đếm +1 đúng 1 lần khi qua vạch.
 def _shifted_iou(box_a: List[float], dx: float, dy: float, box_b: List[float]) -> float:
     ax1, ay1, ax2, ay2 = box_a[0] + dx, box_a[1] + dy, box_a[2] + dx, box_a[3] + dy
     bx1, by1, bx2, by2 = box_b
