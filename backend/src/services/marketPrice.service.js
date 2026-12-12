@@ -10,18 +10,18 @@ import websocketService from "../websocket/websocket.service.js";
 
 const LIVE_SOURCES_CONFIG = [
   {
-    name: "Google News Thủy sản VN (Tổng hợp Giá tôm nguyên liệu)",
-    url: "https://news.google.com/rss/search?q=gi%C3%A1+t%C3%B4m+nguy%C3%AAn+li%E1%BB%87u&hl=vi&gl=VN&ceid=VN:vi",
+    name: "Google News — Giá tôm thẻ, tôm sú hôm nay (Việt Nam)",
+    url: "https://news.google.com/rss/search?q=%22gi%C3%A1+t%C3%B4m%22+h%C3%B4m+nay+OR+%22gi%C3%A1+t%C3%B4m+th%E1%BA%BB%22+OR+%22gi%C3%A1+t%C3%B4m+s%C3%BA%22&hl=vi&gl=VN&ceid=VN:vi",
     kind: "rss",
   },
   {
-    name: "Tạp chí Thủy sản Việt Nam — Chuyên mục Giá tôm hôm nay",
-    url: "https://thuysanvietnam.com.vn/gia-ca-thi-truong/gia-tom-hom-nay/",
-    kind: "html",
+    name: "Google News Thủy sản VN — Giá tôm nguyên liệu ĐBSCL",
+    url: "https://news.google.com/rss/search?q=gi%C3%A1+t%C3%B4m+nguy%C3%AAn+li%E1%BB%87u+C%C3%A0+Mau+OR+B%E1%BA%A1c+Li%C3%AAu&hl=vi&gl=VN&ceid=VN:vi",
+    kind: "rss",
   },
   {
-    name: "Hiệp hội Chế biến & Xuất khẩu Thủy sản Việt Nam (VASEP)",
-    url: "https://vasep.com.vn/san-pham-xuat-khau/tom",
+    name: "Tép Bạc — Chuyên trang Giá tôm thị trường",
+    url: "https://tepbac.com/tin-tuc/tim-kiem.html?q=gi%C3%A1+t%C3%B4m",
     kind: "html",
   },
 ];

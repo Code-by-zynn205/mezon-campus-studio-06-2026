@@ -359,6 +359,7 @@ $("btn-analyze").onclick = async () => {
 
     $("result-placeholder")?.classList.add("hidden");
     $("result-card").classList.remove("hidden");
+    loadMarketPriceSources();
     showStatus("Hoàn tất kiểm đếm và định giá! Cuộn xuống bên dưới để xem Phiếu kết quả & Đăng bán.");
     setTimeout(() => {
       $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -428,6 +429,57 @@ $("btn-clear-history").onclick = () => {
   renderHistory();
 };
 
+// Format date helper for scraped news articles
+function fmtVnDate(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr);
+  return d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function renderScrapedSourcesInto(containerEl, dateEl, latestRun, maxItems = 2) {
+  if (!containerEl) return;
+  const scrapedAt = latestRun?.scraped_at ? fmtVnDate(latestRun.scraped_at) : "";
+  if (dateEl) dateEl.textContent = scrapedAt ? `Cào: ${scrapedAt}` : "";
+
+  const rawSources = Array.isArray(latestRun?.sources) ? latestRun.sources : [];
+  const validArticles = rawSources
+    .filter((s) => s && s.url && s.name && Number(s.httpStatus || 200) === 200)
+    .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())
+    .slice(0, maxItems);
+
+  if (!validArticles.length) {
+    containerEl.innerHTML = `<span style="color:var(--text-muted);">Chưa có bài báo nguồn trong phiên cào gần nhất.</span>`;
+    return;
+  }
+
+  containerEl.innerHTML = validArticles
+    .map((s) => {
+      const pub = s.publishedAt ? fmtVnDate(s.publishedAt) : scrapedAt;
+      return `
+        <a href="${s.url}" target="_blank" rel="noopener noreferrer"
+           style="display:block; padding:6px 8px; border-radius:10px; background:rgba(238,250,255,0.85); border:1px solid var(--border-subtle); text-decoration:none; color:var(--ocean-700); line-height:1.35;">
+          <div style="font-weight:600; font-size:11.5px;">${s.name} &#8599;</div>
+          <div class="meta-mono" style="margin-top:2px;">Đăng ngày: ${pub}</div>
+        </a>
+      `;
+    })
+    .join("");
+}
+
+async function loadMarketPriceSources() {
+  try {
+    const r = await fetch(`${BACKEND_API}/api/market-prices`);
+    const j = await r.json();
+    const latestRun = j?.data?.latestRun || j?.latestRun;
+    if (latestRun) {
+      renderScrapedSourcesInto($("res-price-sources"), $("res-price-date"), latestRun, 2);
+      renderScrapedSourcesInto($("prices-sources-box"), null, latestRun, 3);
+    }
+  } catch {}
+}
+loadMarketPriceSources();
+
 // Load 05:00 AM Market Prices from Backend :5000
 async function loadMarketPrices() {
   const el = $("prices-list");
@@ -435,6 +487,11 @@ async function loadMarketPrices() {
   try {
     const r = await fetch(`${BACKEND_API}/api/market-prices`);
     const j = await r.json();
+    const latestRun = j?.data?.latestRun || j?.latestRun;
+    if (latestRun) {
+      renderScrapedSourcesInto($("prices-sources-box"), null, latestRun, 3);
+      renderScrapedSourcesInto($("res-price-sources"), $("res-price-date"), latestRun, 2);
+    }
     const list = j?.data?.prices || j?.prices || j?.data?.result?.prices || [];
     if (!list.length) {
       el.innerHTML = `<p style="font-size:12px;color:#64748b;">Chưa có dữ liệu giá hôm nay. Hãy chạy cào giá ở trang Admin.</p>`;
