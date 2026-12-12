@@ -1,5 +1,5 @@
 // src/App.jsx
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import OceanBackdrop from "./components/layout/OceanBackdrop";
 import Navbar from "./components/layout/Navbar";
@@ -38,7 +38,7 @@ function App() {
               <Route path="/profile" element={<ProfilePage />} />
 
               <Route element={<RoleRouter allowedRoles={["FARMER"]} />}>
-                <Route path="/sell" element={<SellPage />} />
+                <Route path="/sell" element={<Navigate to="/sell/manage" replace />} />
                 <Route path="/sell/manage" element={<FarmerLotsPage />} />
                 <Route
                   path="/sell/listing/:id"

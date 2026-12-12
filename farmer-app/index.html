@@ -3,295 +3,676 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>ShrimpCounter — App Hỗ Trợ Nông Dân AI</title>
+  <title>ShrimpChain Farmer — Kiểm định &amp; Đăng bán</title>
   <style>
     :root {
-      --bg: #071b2b;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-soft: #f0f9ff;
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --emerald: #059669;
-      --amber: #d97706;
-      --rose: #e11d48;
-      --text: #0f172a;
-      --muted: #64748b;
+      --surface-muted: #f8fafc;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --brand: #0369a1;
+      --brand-soft: #f0f9ff;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #be123c;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
     body {
-      background: linear-gradient(160deg, #061b2c 0%, #0b3954 55%, #0e7490 100%);
+      background: var(--bg);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 12px 32px;
-      color: var(--text);
+      padding: 0;
     }
-    .phone-shell {
+
+    @media (min-width: 540px) {
+      body { padding: 24px 16px; }
+      .app-shell {
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.08);
+        min-height: calc(100vh - 48px);
+      }
+    }
+
+    .app-shell {
       width: 100%;
-      max-width: 460px;
-      background: #f8fafc;
-      border-radius: 32px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(255, 255, 255, 0.14);
-      overflow: hidden;
+      max-width: 480px;
+      background: var(--surface-muted);
       display: flex;
       flex-direction: column;
-      min-height: calc(100vh - 48px);
+      min-height: 100vh;
+      overflow: hidden;
     }
-    .app-header {
-      background: linear-gradient(135deg, #07314c 0%, #0284c7 100%);
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ink);
       color: #fff;
-      padding: 18px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.03em;
     }
-    .app-header-top { display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.18);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
     }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { font-size: 11px; opacity: 0.85; margin-top: 2px; }
-    .pill-live {
-      font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(110, 231, 183, 0.5); color: #d1fae5;
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
     }
-    .mode-banner {
-      margin-top: 12px; padding: 8px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12); font-size: 11px; line-height: 1.45;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    .status-dot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
     }
-    .app-body { flex: 1; padding: 16px; overflow-y: auto; padding-bottom: 84px; }
-    .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 20px;
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
     }
-    .card-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
-    .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .seg-btn {
-      border: 1.5px solid var(--border); background: #fff; border-radius: 14px;
-      padding: 10px 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.15s;
+    .dot.offline { background: #e11d48; }
+
+    .account-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
     }
-    .seg-btn.active { border-color: var(--primary); background: var(--surface-soft); color: var(--primary-dark); }
-    .camera-box {
-      position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0b1724;
-      border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      color: #94a3b8; font-size: 12px; margin-bottom: 12px; border: 1px solid #1e293b;
+    .account-select {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+      max-width: 235px;
     }
-    .camera-box video, .camera-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .watermark-overlay {
-      position: absolute; bottom: 8px; left: 8px; right: 8px;
-      background: rgba(2, 6, 23, 0.72); color: #e2e8f0; padding: 6px 10px;
-      border-radius: 10px; font-family: ui-monospace, monospace; font-size: 10px;
-      display: flex; justify-content: space-between; gap: 6px;
+    .meta-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--ink-muted);
     }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 80px;
+      overflow-y: auto;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .section-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .seg-item {
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-item.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Viewport */
+    .viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .viewport video, .viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .viewport-empty {
+      text-align: center;
+      color: #94a3b8;
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .viewport-empty svg {
+      margin: 0 auto 8px;
+      display: block;
+      color: #64748b;
+    }
+    .watermark-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     .btn {
-      border: none; border-radius: 14px; padding: 11px 12px; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+      text-decoration: none;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-emerald { background: var(--emerald); color: #fff; }
-    .btn-emerald:hover { background: #047857; }
-    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: var(--accent-hover); }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-brand:hover { background: #075985; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-muted); }
     .btn-full { width: 100%; margin-top: 10px; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    /* Fields */
+    .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
     }
-    .badge-live { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .badge-demo { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .badge-warn { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-    .metric {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+    .field-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
     }
-    .metric-label { font-size: 10.5px; color: var(--muted); font-weight: 600; }
-    .metric-val { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-    .input-sm {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 8px 10px; font-size: 12.5px; margin-top: 4px; outline: none;
+    .field-input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.12); }
+
+    /* Badges & Notices */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
     }
-    .input-sm:focus { border-color: var(--primary); }
+    .tag-live { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+    .tag-demo { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .tag-neutral { background: var(--surface-muted); color: var(--ink-secondary); border-color: var(--border); }
+
+    .notice {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+    }
+    .notice-info { background: var(--brand-soft); border-color: #bae6fd; color: #075985; }
+    .notice-err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+    /* Metrics */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      margin-top: 3px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tables / Lists */
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Bottom Navigation */
     .bottom-nav {
-      position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 8px 10px;
+      position: sticky;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px 8px;
+      z-index: 20;
     }
-    .nav-btn {
-      background: none; border: none; display: flex; flex-direction: column; align-items: center;
-      gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px;
+    .nav-item {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
     }
-    .nav-btn.active { color: var(--primary); }
+    .nav-item.active { color: var(--ink); }
     .hidden { display: none !important; }
-    .price-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px;
-    }
-    .price-row:last-child { border-bottom: none; }
-    .status-msg { font-size: 12px; padding: 10px 12px; border-radius: 12px; margin-top: 10px; }
-    .status-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .status-err { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
   </style>
 </head>
 <body>
-  <div class="phone-shell">
-    <header class="app-header">
-      <div class="app-header-top">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
         <div class="brand">
-          <div class="brand-icon">🦐</div>
+          <div class="brand-mark">SC</div>
           <div>
-            <h1>ShrimpCounter Farmer App</h1>
-            <p>Công cụ AI Độc lập Hỗ trợ Nông dân tại Ao</p>
+            <div class="brand-title">ShrimpChain Farmer</div>
+            <div class="brand-sub">Kiểm định lô tôm &amp; Đăng bán B2B</div>
           </div>
         </div>
-        <span class="pill-live" id="ai-health-pill">AI :8000</span>
+        <span class="status-dot-pill">
+          <span class="dot" id="ai-dot"></span>
+          <span id="ai-health-pill">AI :8000</span>
+        </span>
       </div>
-      <div class="mode-banner">
-        <span>📍 GPS: <strong id="gps-text">Đang định vị...</strong></span>
-        <span>Mã phiên: <strong id="session-code">SC-LIVE</strong></span>
+
+      <div class="account-bar">
+        <select id="farmer-wallet-select" class="account-select">
+          <option value="farmer1">Farmer #1 · Bạc Liêu (0x7099)</option>
+          <option value="farmer2">Farmer #2 · Ninh Thuận PL (0x3c44)</option>
+        </select>
+        <div style="text-align:right;">
+          <div class="meta-mono" id="session-code">SC-LIVE</div>
+          <div class="meta-mono" id="gps-text">Đang lấy GPS...</div>
+        </div>
       </div>
+      <div id="farmer-auth-status" class="meta-mono" style="margin-top:4px;">Tự động xác thực EIP-191 khi đăng bán</div>
     </header>
 
-    <main class="app-body">
-      <!-- TAB 1: AI COUNTER -->
+    <main class="main-content">
+      <!-- TAB 1: KIỂM ĐỊNH & ĐĂNG BÁN -->
       <section id="tab-counter">
-        <div class="card">
-          <div class="card-title">
-            <span>1. Chọn chế độ kiểm đếm tại ao</span>
-            <span id="capture-source-badge" class="badge badge-live hidden">LIVE CAMERA</span>
+        <div class="section-card">
+          <div class="section-header">
+            <span class="section-title">1. Mẫu kiểm định băng chuyền / khay giống</span>
+            <span id="capture-source-badge" class="tag tag-neutral hidden">Chưa chọn mẫu</span>
           </div>
 
-          <div class="seg-row">
-            <button type="button" class="seg-btn active" id="stage-commercial">🦐 Tôm Thương Phẩm<br/><small>Size con/kg • Chống Tôm Xô</small></button>
-            <button type="button" class="seg-btn" id="stage-seed">🔬 Tôm Giống (PL)<br/><small>Khay trắng • Heatmap 4×4</small></button>
+          <div class="segmented">
+            <button type="button" class="seg-item active" id="stage-commercial">Tôm thương phẩm (Băng chuyền)</button>
+            <button type="button" class="seg-item" id="stage-seed">Tôm giống (Khay trắng PL)</button>
           </div>
 
-          <div class="camera-box" id="camera-box">
+          <div class="viewport" id="camera-box">
             <video id="live-video" autoplay playsinline muted class="hidden"></video>
             <img id="preview-img" class="hidden" alt="Preview" />
-            <div id="camera-placeholder" style="text-align:center; padding: 16px;">
-              <div style="font-size:28px; margin-bottom:6px;">📷</div>
-              <div>Bấm <strong>Mở Camera Trực Tiếp</strong> để chụp mẫu tại ao kèm dấu xác thực GPS + Thời gian thực</div>
+            <div id="camera-placeholder" class="viewport-empty">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Mở camera gắn trên băng chuyền/khay hoặc nạp video thu hoạch để chạy phân loại và kiểm đếm AI.
             </div>
-            <div class="watermark-overlay hidden" id="live-watermark">
+            <div class="watermark-bar hidden" id="live-watermark">
               <span id="wm-left">SC-LIVE</span>
               <span id="wm-right">--:--:--</span>
             </div>
           </div>
           <canvas id="capture-canvas" class="hidden"></canvas>
 
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btn-open-cam">📷 Mở Camera Live</button>
-            <button type="button" class="btn btn-emerald hidden" id="btn-record-cam">🎥 Quay Video Băng Chuyền</button>
-            <button type="button" class="btn hidden" id="btn-stop-record" style="background:#e11d48;color:#fff;">⏹ Dừng &amp; Chốt Video</button>
-            <button type="button" class="btn btn-emerald hidden" id="btn-snap-cam">📸 Chụp Ảnh Khay Giống</button>
+          <div class="btn-grid">
+            <button type="button" class="btn btn-dark" id="btn-open-cam">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              Mở Camera Live
+            </button>
+            <button type="button" class="btn btn-brand hidden" id="btn-record-cam">Quay Video Băng Chuyền</button>
+            <button type="button" class="btn btn-danger hidden" id="btn-stop-record">Dừng &amp; Chốt Video</button>
+            <button type="button" class="btn btn-brand hidden" id="btn-snap-cam">Chụp Ảnh Khay Giống</button>
             <label class="btn btn-outline" id="btn-upload-wrap" style="margin:0;">
-              📂 Chọn file mẫu (Demo)
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Tải Video / Ảnh
               <input type="file" id="file-input" accept="image/*,video/*" class="hidden" />
             </label>
           </div>
 
-          <div style="margin-top: 12px;">
-            <label style="font-size: 11px; font-weight: 700; color: #475569;">Khối lượng mẫu cân đối chứng (kg — dùng tính Size con/kg):</label>
-            <input type="number" step="0.1" min="0.1" value="1.0" id="sample-weight" class="input-sm" />
+          <div class="field-grid-2" style="margin-top: 12px;">
+            <div>
+              <label class="field-label">Mã lô thu hoạch</label>
+              <input type="text" value="LOT-THUHOACH-01" id="batch-code" class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">Khối lượng mẫu cân (kg)</label>
+              <input type="number" step="0.1" min="0.1" value="1.0" id="sample-weight" class="field-input num" />
+            </div>
           </div>
 
-          <button type="button" class="btn btn-emerald btn-full" id="btn-analyze" disabled>
-            🤖 Chạy Chuỗi 3 AI Kiểm Đếm &amp; Ước Tính Giá
+          <button type="button" class="btn btn-brand btn-full" id="btn-analyze" disabled>
+            Phân tích Chuỗi 3 AI (Loài · Số lượng · Giá 05:00)
           </button>
 
-          <div id="status-box" class="status-msg status-info hidden"></div>
+          <div id="status-box" class="notice hidden"></div>
         </div>
 
-        <!-- RESULT CARD -->
-        <div class="card hidden" id="result-card">
-          <div class="card-title">
-            <span>2. Kết quả Chuỗi 3 AI (Hỗ trợ Farmer)</span>
-            <span id="result-auth-badge" class="badge badge-live">LIVE VERIFIED</span>
+        <!-- KẾT QUẢ AI -->
+        <div class="section-card hidden" id="result-card">
+          <div class="section-header">
+            <span class="section-title">2. Kết quả kiểm định Chuỗi 3 AI</span>
+            <span id="result-auth-badge" class="tag tag-live">LIVE GPS</span>
           </div>
 
-          <div class="metrics-grid">
-            <div class="metric">
-              <div class="metric-label">AI #1: Loài tôm nhận diện</div>
-              <div class="metric-val" id="res-species" style="font-size:13.5px; color:#0369a1;">—</div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Loài tôm (AI #1)</div>
+              <div class="kpi-value" id="res-species" style="font-size:13.5px;">—</div>
             </div>
-            <div class="metric">
-              <div class="metric-label">AI #2: Số lượng đếm được</div>
-              <div class="metric-val" id="res-count">—</div>
+            <div class="kpi-box">
+              <div class="kpi-label">Số lượng đếm (AI #2)</div>
+              <div class="kpi-value" id="res-count">—</div>
             </div>
-            <div class="metric">
-              <div class="metric-label">Kích cỡ / Phân hạng</div>
-              <div class="metric-val" id="res-size" style="font-size:13.5px;">—</div>
+            <div class="kpi-box">
+              <div class="kpi-label">Cỡ / Phân hạng</div>
+              <div class="kpi-value" id="res-size" style="font-size:13.5px;">—</div>
             </div>
-            <div class="metric">
-              <div class="metric-label">AI #3: Giá gợi ý 05:00 sáng</div>
-              <div class="metric-val" id="res-price" style="font-size:13.5px; color:#059669;">—</div>
+            <div class="kpi-box">
+              <div class="kpi-label">Giá tham chiếu 05:00</div>
+              <div class="kpi-value" id="res-price" style="font-size:13.5px; color:var(--success);">—</div>
             </div>
           </div>
 
-          <div id="res-grade-banner" class="status-msg status-info" style="margin-top:6px;"></div>
-          <div id="res-calib-banner" class="status-msg status-info hidden" style="margin-top:6px; font-size:11px;"></div>
+          <div id="res-grade-banner" class="notice notice-info" style="margin-top:4px;"></div>
+          <div id="res-calib-banner" class="notice hidden" style="margin-top:6px; font-size:11.5px;"></div>
 
           <div id="res-img-wrap" class="hidden" style="margin-top: 10px;">
-            <div style="font-size: 11px; font-weight: 700; color:#475569; margin-bottom:4px;">Ảnh kiểm định AI / Bản đồ nhiệt 4×4:</div>
-            <img id="res-annotated-img" style="width:100%; border-radius:12px; border:1px solid #e2e8f0;" alt="AI Result" />
+            <div class="field-label">Ảnh kiểm định / Bản đồ nhiệt 4x4</div>
+            <img id="res-annotated-img" style="width:100%; border-radius:10px; border:1px solid var(--border);" alt="AI Result" />
           </div>
 
-          <div class="btn-row" style="margin-top: 12px;">
-            <button type="button" class="btn btn-outline" id="btn-save-log">💾 Lưu Nhật ký Ao</button>
-            <button type="button" class="btn btn-outline" id="btn-export-json">📄 Tải Chứng thư JSON</button>
+          <button type="button" class="btn btn-dark btn-full" id="btn-open-publish">
+            Tiếp tục: Điền thông tin &amp; Đăng bán lên Sàn Web
+          </button>
+
+          <div class="btn-grid" style="margin-top: 8px;">
+            <button type="button" class="btn btn-outline" id="btn-save-log">Lưu lịch sử</button>
+            <button type="button" class="btn btn-outline" id="btn-export-json">Xuất JSON</button>
           </div>
-          <a href="/aruco_5cm_marker.png" download="ShrimpChain_ArUco_5x5cm.png" class="btn btn-outline btn-full" style="text-decoration:none;">
-            📐 Tải Thẻ Chuẩn ArUco 5×5cm (In dán khay chống Zoom)
+          <a href="/aruco_5cm_marker.png" download="ShrimpChain_ArUco_5x5cm.png" class="btn btn-outline btn-full" style="font-size:11.5px;">
+            Tải thẻ hiệu chỉnh ArUco 5x5cm (300 DPI)
           </a>
-          <a href="http://localhost:5173/sell" target="_blank" class="btn btn-primary btn-full" style="text-decoration:none;">
-            🚀 Mở Sàn B2B ShrimpChain để Đăng bán ↗
-          </a>
+        </div>
+
+        <!-- BƯỚC 3: FORM ĐĂNG BÁN LÊN SÀN WEB B2B -->
+        <div class="section-card hidden" id="publish-card">
+          <div class="section-header">
+            <span class="section-title">3. Thông tin niêm yết lên Sàn B2B</span>
+            <span class="tag tag-neutral">Đồng bộ Web + On-chain</span>
+          </div>
+          <form id="publish-form" style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label class="field-label">Tên lô hàng *</label>
+              <input type="text" id="pub-title" class="field-input" required />
+            </div>
+            <div class="field-grid-2">
+              <div>
+                <label class="field-label">Loài tôm *</label>
+                <input type="text" id="pub-species" class="field-input" required />
+              </div>
+              <div>
+                <label class="field-label">Chứng nhận vùng nuôi</label>
+                <select id="pub-cert" class="field-input">
+                  <option value="VietGAP">VietGAP</option>
+                  <option value="ASC">ASC</option>
+                  <option value="BAP">BAP</option>
+                  <option value="GlobalG.A.P">GlobalG.A.P</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-grid-3">
+              <div>
+                <label class="field-label">Tổng sản lượng *</label>
+                <input type="number" step="0.1" min="1" id="pub-qty" class="field-input num" value="500" required />
+              </div>
+              <div>
+                <label class="field-label">MOQ tối thiểu</label>
+                <input type="number" step="0.1" min="0" id="pub-moq" class="field-input num" value="100" />
+              </div>
+              <div>
+                <label class="field-label">Đơn vị *</label>
+                <input type="text" id="pub-unit" class="field-input" value="kg" required />
+              </div>
+            </div>
+            <div class="field-grid-2">
+              <div>
+                <label class="field-label">Đơn giá niêm yết (VND) *</label>
+                <input type="number" min="1000" id="pub-price" class="field-input num" required />
+              </div>
+              <div>
+                <label class="field-label">Ngày thu hoạch *</label>
+                <input type="date" id="pub-date" class="field-input" required />
+              </div>
+            </div>
+            <div class="field-grid-2">
+              <div>
+                <label class="field-label">Tỉnh / Vùng nuôi *</label>
+                <input type="text" id="pub-province" class="field-input" value="Bạc Liêu" required />
+              </div>
+              <div>
+                <label class="field-label">Địa chỉ xuất xứ *</label>
+                <input type="text" id="pub-origin" class="field-input" value="Huyện Đông Hải, Tỉnh Bạc Liêu" required />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Mô tả lô hàng &amp; quy cách đóng gói</label>
+              <textarea id="pub-desc" rows="2" class="field-input"></textarea>
+            </div>
+            <button type="submit" class="btn btn-brand btn-full" id="btn-submit-publish">
+              Xác nhận Đăng bán &amp; Ký Smart Contract
+            </button>
+            <div id="publish-status" class="notice hidden"></div>
+          </form>
         </div>
       </section>
 
-      <!-- TAB 2: HISTORY -->
+      <!-- TAB 2: LỊCH SỬ LÔ KIỂM ĐỊNH -->
       <section id="tab-history" class="hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>📒 Nhật ký Kiểm đếm Ao nuôi</span>
-            <button type="button" id="btn-clear-history" style="font-size:11px; color:#e11d48; background:none; border:none; cursor:pointer; font-weight:700;">Xóa hết</button>
+        <div class="section-card">
+          <div class="section-header">
+            <span class="section-title">Lịch sử lô đã kiểm định</span>
+            <button type="button" id="btn-clear-history" style="font-size:11.5px; color:var(--danger); background:none; border:none; cursor:pointer; font-weight:600;">Xóa lịch sử</button>
           </div>
-          <p style="font-size:11.5px; color:#64748b; margin-bottom:10px;">
-            Lưu trữ nội bộ trên thiết bị của Farmer giúp theo dõi tăng trưởng tôm và đối chiếu khi thương lái xuống ao thu mua.
+          <p class="section-desc">
+            Danh sách các đợt kiểm đếm băng chuyền và khay giống đã thực hiện trên thiết bị này.
           </p>
           <div id="history-list"></div>
         </div>
       </section>
 
-      <!-- TAB 3: MARKET PRICES -->
+      <!-- TAB 3: BẢNG GIÁ 05:00 -->
       <section id="tab-prices" class="hidden">
-        <div class="card">
-          <div class="card-title">
-            <span>📊 Bảng Giá Tôm 05:00 Sáng (8 Loài VN)</span>
-            <button type="button" id="btn-reload-prices" style="font-size:11px; color:#0284c7; background:none; border:none; cursor:pointer; font-weight:700;">Làm mới</button>
+        <div class="section-card">
+          <div class="section-header">
+            <span class="section-title">Mặt bằng giá 05:00 sáng (8 loài VN)</span>
+            <button type="button" id="btn-reload-prices" style="font-size:11.5px; color:var(--brand); background:none; border:none; cursor:pointer; font-weight:600;">Cập nhật</button>
           </div>
-          <p style="font-size:11.5px; color:#64748b; margin-bottom:10px;">
-            Đồng bộ trực tiếp từ Kho Bằng chứng SHA-256 trên máy chủ ShrimpChain giúp hộ nuôi nắm mặt bằng giá chuẩn trước khi bán.
+          <p class="section-desc">
+            Dữ liệu tham chiếu đồng bộ trực tiếp từ Kho Bằng chứng SHA-256 trên máy chủ ShrimpChain.
           </p>
-          <div id="prices-list">Đang tải bảng giá...</div>
+          <div id="prices-list" style="font-size:12px; color:var(--ink-muted);">Đang tải bảng giá...</div>
         </div>
       </section>
     </main>
 
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" data-tab="counter"><span>📷</span>Kiểm đếm AI</button>
-      <button type="button" class="nav-btn" data-tab="history"><span>📒</span>Nhật ký Ao</button>
-      <button type="button" class="nav-btn" data-tab="prices"><span>📊</span>Giá 05:00</button>
+      <button type="button" class="nav-item active" data-tab="counter">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Kiểm định
+      </button>
+      <button type="button" class="nav-item" data-tab="history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Lịch sử lô
+      </button>
+      <button type="button" class="nav-item" data-tab="prices">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Bảng giá
+      </button>
     </nav>
   </div>
 
+  <script src="/ethers.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
-

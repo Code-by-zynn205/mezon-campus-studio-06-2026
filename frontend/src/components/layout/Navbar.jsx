@@ -169,18 +169,11 @@ const Navbar = () => {
               </li>
             )}
             {isFarmer && (
-              <>
-                <li>
-                  <NavLink to="/sell" end className={navLinkClass}>
-                    Bán hàng
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/sell/manage" className={navLinkClass}>
-                    Quản lý lô hàng
-                  </NavLink>
-                </li>
-              </>
+              <li>
+                <NavLink to="/sell/manage" className={navLinkClass}>
+                  Quản lý lô hàng
+                </NavLink>
+              </li>
             )}
             {isAdmin && (
               <li>
@@ -268,24 +261,14 @@ const Navbar = () => {
                       )}
 
                       {isFarmer && (
-                        <>
-                          <Link
-                            to="/sell"
-                            onClick={() => setIsProfileMenuOpen(false)}
-                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-sky-50 hover:text-sky-900"
-                          >
-                            <PlusIcon className="h-4 w-4 text-sky-500" />
-                            Bán hàng
-                          </Link>
-                          <Link
-                            to="/sell/manage"
-                            onClick={() => setIsProfileMenuOpen(false)}
-                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-sky-50 hover:text-sky-900"
-                          >
-                            <SparklesIcon className="h-4 w-4 text-sky-500" />
-                            Quản lý lô hàng
-                          </Link>
-                        </>
+                        <Link
+                          to="/sell/manage"
+                          onClick={() => setIsProfileMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-sky-50 hover:text-sky-900"
+                        >
+                          <SparklesIcon className="h-4 w-4 text-sky-500" />
+                          Quản lý lô hàng
+                        </Link>
                       )}
 
                       {isAdmin && (
@@ -398,12 +381,6 @@ const Navbar = () => {
                   label: "Đặt hàng",
                   icon: ShoppingBagIcon,
                   show: canOrder,
-                },
-                {
-                  to: "/sell",
-                  label: "Bán hàng",
-                  icon: PlusIcon,
-                  show: isFarmer,
                 },
                 {
                   to: "/sell/manage",

@@ -18,6 +18,12 @@ const MIME = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
+  if (urlPath === "/ethers.min.js") {
+    const ethersPath = path.resolve(__dirname, "..", "backend", "node_modules", "ethers", "dist", "ethers.umd.min.js");
+    res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8" });
+    fs.createReadStream(ethersPath).pipe(res);
+    return;
+  }
   const filePath = path.join(__dirname, urlPath === "/" ? "index.html" : urlPath);
   if (!filePath.startsWith(__dirname) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     const fallback = path.join(__dirname, "index.html");

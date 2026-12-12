@@ -48,20 +48,21 @@ async function checkAiHealth() {
   try {
     const r = await fetch(`${AI_API}/health`);
     if (r.ok) {
-      $("ai-health-pill").textContent = "AI :8000 OK";
+      $("ai-health-pill").textContent = "AI Online";
+      $("ai-dot").classList.remove("offline");
       return;
     }
   } catch {}
-  $("ai-health-pill").textContent = "AI :8000 Offline";
-  $("ai-health-pill").style.background = "rgba(225,29,72,0.28)";
+  $("ai-health-pill").textContent = "AI Offline";
+  $("ai-dot").classList.add("offline");
 }
 checkAiHealth();
 
 // Tab switching
-document.querySelectorAll(".nav-btn").forEach((btn) => {
+document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.addEventListener("click", () => {
     const tab = btn.dataset.tab;
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     ["counter", "history", "prices"].forEach((t) => {
       $(`tab-${t}`).classList.toggle("hidden", t !== tab);
@@ -116,7 +117,7 @@ function stopCamera() {
 function showStatus(msg, isErr = false) {
   const box = $("status-box");
   box.textContent = msg;
-  box.className = `status-msg ${isErr ? "status-err" : "status-info"}`;
+  box.className = `notice ${isErr ? "notice-err" : "notice-info"}`;
   box.classList.remove("hidden");
 }
 
@@ -183,19 +184,19 @@ $("btn-record-cam").onclick = () => {
     capturedFile = new File([blob], `${sessionCode}_conveyor.webm`, { type: "video/webm" });
     captureMode = "LIVE_CAMERA";
     $("preview-img").classList.add("hidden");
-    $("camera-placeholder").innerHTML = `<div style="text-align:center;padding:16px;"><div style="font-size:28px;">🎥</div><div>Đã chốt Video Băng Chuyền Live: <strong>${capturedFile.name}</strong><br/><small>(${(blob.size / 1024).toFixed(0)} KB • Có đóng dấu GPS &amp; Thời gian từng frame)</small></div></div>`;
+    $("camera-placeholder").innerHTML = `<div class="viewport-empty">Đã chốt video băng chuyền: <strong>${capturedFile.name}</strong><br/>(${(blob.size / 1024).toFixed(0)} KB · Đã đóng dấu GPS &amp; Thời gian thực)</div>`;
     $("camera-placeholder").classList.remove("hidden");
-    $("capture-source-badge").textContent = "LIVE VIDEO GPS VERIFIED";
-    $("capture-source-badge").className = "badge badge-live";
+    $("capture-source-badge").textContent = "LIVE VIDEO GPS";
+    $("capture-source-badge").className = "tag tag-live";
     $("capture-source-badge").classList.remove("hidden");
     $("btn-analyze").disabled = false;
     stopCamera();
-    showStatus(`Đã quay xong Video băng chuyền Live (${sessionCode}). Bấm Chạy Chuỗi 3 AI để đếm tôm qua vạch ByteTrack!`);
+    showStatus(`Đã ghi hình video băng chuyền (${sessionCode}). Bấm Phân tích Chuỗi 3 AI để đếm tôm qua vạch ByteTrack.`);
   };
 
   mediaRecorder.start(250);
   syncCameraActionButtons();
-  showStatus("🔴 Đang quay Video Băng Chuyền Live + đóng dấu GPS/Thời gian từng khung hình... Bấm 'Dừng & Chốt Video' khi quay xong.");
+  showStatus("Đang ghi hình video băng chuyền kèm dấu GPS và thời gian thực. Bấm Dừng & Chốt Video khi hoàn tất.");
 };
 
 $("btn-stop-record").onclick = () => {
@@ -228,12 +229,12 @@ $("btn-snap-cam").onclick = () => {
     $("preview-img").src = URL.createObjectURL(blob);
     $("preview-img").classList.remove("hidden");
     $("camera-placeholder").classList.add("hidden");
-    $("capture-source-badge").textContent = "LIVE CAMERA VERIFIED";
-    $("capture-source-badge").className = "badge badge-live";
+    $("capture-source-badge").textContent = "LIVE CAMERA GPS";
+    $("capture-source-badge").className = "tag tag-live";
     $("capture-source-badge").classList.remove("hidden");
     $("btn-analyze").disabled = false;
     stopCamera();
-    showStatus(`Đã chụp ảnh trực tiếp & đóng dấu xác thực ${sessionCode} (${gpsCoords}). Bấm Chạy Chuỗi 3 AI để kiểm đếm.`);
+    showStatus(`Đã chụp ảnh trực tiếp kèm dấu xác thực ${sessionCode} (${gpsCoords}).`);
   }, "image/jpeg", 0.92);
 };
 
@@ -250,14 +251,14 @@ $("file-input").onchange = (e) => {
     $("preview-img").classList.remove("hidden");
   } else {
     $("preview-img").classList.add("hidden");
-    $("camera-placeholder").innerHTML = `<div style="text-align:center;padding:16px;"><div style="font-size:28px;">🎬</div><div>Video đã chọn: <strong>${file.name}</strong></div></div>`;
+    $("camera-placeholder").innerHTML = `<div class="viewport-empty">Video đã nạp: <strong>${file.name}</strong></div>`;
     $("camera-placeholder").classList.remove("hidden");
   }
-  $("capture-source-badge").textContent = "DEMO FILE (Không qua Camera)";
-  $("capture-source-badge").className = "badge badge-demo";
+  $("capture-source-badge").textContent = "FILE TẢI LÊN";
+  $("capture-source-badge").className = "tag tag-demo";
   $("capture-source-badge").classList.remove("hidden");
   $("btn-analyze").disabled = false;
-  showStatus(`Đã nạp file mẫu ${file.name}. Lưu ý: File chọn từ máy được gắn nhãn DEMO FILE khác với ảnh chụp Live Camera GPS.`);
+  showStatus(`Đã nạp tệp ${file.name}. Bấm Phân tích Chuỗi 3 AI để bắt đầu kiểm định.`);
 };
 
 // Run 3-Stage AI directly on FastAPI :8000
@@ -280,6 +281,7 @@ $("btn-analyze").onclick = async () => {
 
     lastResult = {
       ...data,
+      batchCode: $("batch-code")?.value?.trim() || "LOT-THUHOACH-01",
       sessionCode,
       captureMode,
       gpsCoords,
@@ -299,21 +301,21 @@ $("btn-analyze").onclick = async () => {
 
     const isMixed = String(data.grade || "").toLowerCase().includes("xô") || Number(data.uniformityPercent || 100) < 80;
     const banner = $("res-grade-banner");
-    banner.textContent = `Phân hạng: ${data.grade || "Đạt chuẩn"} • Độ đồng đều: ${Number(data.uniformityPercent || 0).toFixed(1)}%`;
-    banner.className = `status-msg ${isMixed ? "status-err" : "status-info"}`;
+    banner.textContent = `Phân hạng: ${data.grade || "Đạt chuẩn"} · Độ đồng đều: ${Number(data.uniformityPercent || 0).toFixed(1)}%`;
+    banner.className = `notice ${isMixed ? "notice-err" : "notice-info"}`;
 
     const calibBox = $("res-calib-banner");
     if (data.calibration) {
-      calibBox.textContent = `📐 ${data.calibration.message || (data.calibration.calibrated ? "ArUco 5x5cm Auto-Calibrated" : "Hiệu chỉnh chuẩn cố định")}`;
-      calibBox.className = `status-msg ${data.calibration.tiltWarning ? "status-err" : "status-info"}`;
+      calibBox.textContent = data.calibration.message || (data.calibration.calibrated ? "Đã hiệu chỉnh tự động bằng thẻ ArUco 5x5cm" : "Đang dùng hệ số hiệu chỉnh chuẩn cố định");
+      calibBox.className = `notice ${data.calibration.tiltWarning ? "notice-err" : ""}`;
       calibBox.classList.remove("hidden");
     } else {
       calibBox.classList.add("hidden");
     }
 
     $("result-auth-badge").textContent =
-      captureMode === "LIVE_CAMERA" ? "LIVE CAMERA GPS VERIFIED" : "DEMO FILE (CHƯA XÁC THỰC LIVE)";
-    $("result-auth-badge").className = `badge ${captureMode === "LIVE_CAMERA" ? "badge-live" : "badge-demo"}`;
+      captureMode === "LIVE_CAMERA" ? "LIVE CAMERA GPS" : "FILE TẢI LÊN";
+    $("result-auth-badge").className = `tag ${captureMode === "LIVE_CAMERA" ? "tag-live" : "tag-demo"}`;
 
     const imgData = data.annotatedImageBase64 || data.heatmapBase64 || data.auditImageBase64;
     if (imgData) {
@@ -338,6 +340,7 @@ $("btn-save-log").onclick = () => {
   const logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
   logs.unshift({
     id: Date.now(),
+    batchCode: lastResult.batchCode || "LOT-THUHOACH-01",
     sessionCode: lastResult.sessionCode,
     captureMode: lastResult.captureMode,
     gpsCoords: lastResult.gpsCoords,
@@ -348,7 +351,7 @@ $("btn-save-log").onclick = () => {
     price: $("res-price").textContent,
   });
   localStorage.setItem(STORAGE_KEY, JSON.stringify(logs.slice(0, 30)));
-  showStatus("Đã lưu phiên kiểm đếm vào Nhật ký Ao nuôi trên thiết bị!");
+  showStatus("Đã lưu bản ghi vào Lịch sử lô kiểm định.");
 };
 
 // Export JSON Proof
@@ -371,13 +374,13 @@ function renderHistory() {
   el.innerHTML = logs
     .map(
       (item) => `
-      <div class="price-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
+      <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:4px;">
         <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
-          <strong>${item.species} — ${item.count} con</strong>
-          <span class="badge ${item.captureMode === "LIVE_CAMERA" ? "badge-live" : "badge-demo"}">${item.captureMode === "LIVE_CAMERA" ? "LIVE GPS" : "DEMO"}</span>
+          <strong>[${item.batchCode || "LOT-01"}] ${item.species} · ${item.count} con</strong>
+          <span class="tag ${item.captureMode === "LIVE_CAMERA" ? "tag-live" : "tag-demo"}">${item.captureMode === "LIVE_CAMERA" ? "LIVE GPS" : "FILE"}</span>
         </div>
-        <div style="font-size:11px; color:#475569;">${item.grade} • Giá gợi ý: <strong>${item.price}</strong></div>
-        <div style="font-size:10px; color:#94a3b8; font-family:monospace;">${item.sessionCode} • ${new Date(item.capturedAt).toLocaleString("vi-VN")} • ${item.gpsCoords}</div>
+        <div style="font-size:11.5px; color:#475569;">${item.grade} · Giá tham chiếu: <strong class="num">${item.price}</strong></div>
+        <div class="meta-mono">${item.sessionCode} · ${new Date(item.capturedAt).toLocaleString("vi-VN")} · ${item.gpsCoords}</div>
       </div>
     `,
     )
@@ -404,14 +407,14 @@ async function loadMarketPrices() {
     el.innerHTML = list
       .map(
         (p) => `
-        <div class="price-row">
+        <div class="list-row">
           <div>
-            <div style="font-weight:700; color:#0f172a;">${p.shrimp_type}</div>
-            <div style="font-size:11px; color:#64748b;">${p.size_tier} • ${p.province}</div>
+            <div style="font-weight:600; color:var(--ink);">${p.shrimp_type}</div>
+            <div style="font-size:11px; color:var(--ink-muted);">${p.size_tier} · ${p.province}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-weight:800; color:#0284c7; font-family:monospace;">${Number(p.price_vnd).toLocaleString("vi-VN")} đ/${p.unit}</div>
-            <div style="font-size:10.5px; color:${Number(p.change_pct || 0) >= 0 ? "#059669" : "#e11d48"};">${Number(p.change_pct || 0) >= 0 ? "+" : ""}${Number(p.change_pct || 0).toFixed(2)}%</div>
+            <div class="num" style="font-weight:700; color:var(--ink);">${Number(p.price_vnd).toLocaleString("vi-VN")} đ/${p.unit}</div>
+            <div class="num" style="font-size:10.5px; color:${Number(p.change_pct || 0) >= 0 ? "var(--success)" : "var(--danger)"};">${Number(p.change_pct || 0) >= 0 ? "+" : ""}${Number(p.change_pct || 0).toFixed(2)}%</div>
           </div>
         </div>
       `,
@@ -422,4 +425,186 @@ async function loadMarketPrices() {
   }
 }
 $("btn-reload-prices").onclick = loadMarketPrices;
+
+// ============================================================================
+// ĐĂNG NHẬP VÍ FARMER (EIP-191) & ĐĂNG BÁN LÔ TÔM TRỰC TIẾP TỪ APP LÊN WEB B2B
+// ============================================================================
+const FARMER_WALLETS = {
+  farmer1: {
+    label: "Farmer #1 (Bạc Liêu Xanh)",
+    address: "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    privateKey:
+      "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+    province: "Bạc Liêu",
+    origin: "Huyện Đông Hải, Tỉnh Bạc Liêu",
+  },
+  farmer2: {
+    label: "Farmer #2 (Ninh Thuận PL)",
+    address: "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    privateKey:
+      "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a",
+    province: "Ninh Thuận",
+    origin: "Huyện Ninh Phước, Tỉnh Ninh Thuận",
+  },
+};
+const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const HARDHAT_RPC = "http://127.0.0.1:8545";
+
+let farmerJwt = null;
+let activeFarmerKey = "farmer1";
+
+async function ensureFarmerLogin() {
+  const key = $("farmer-wallet-select")?.value || "farmer1";
+  if (farmerJwt && activeFarmerKey === key) return farmerJwt;
+  const wCfg = FARMER_WALLETS[key];
+  $("farmer-auth-status").textContent = "Đang ký EIP-191...";
+
+  const nonceRes = await fetch(
+    `${BACKEND_API}/api/auth/nonce?address=${encodeURIComponent(wCfg.address)}`,
+  );
+  const nonceJson = await nonceRes.json();
+  const challenge = nonceJson?.data?.message || nonceJson?.data?.nonce || nonceJson?.message;
+  if (!challenge) throw new Error("Không lấy được mã Nonce từ Backend.");
+
+  const wallet = new window.ethers.Wallet(wCfg.privateKey);
+  const signature = await wallet.signMessage(challenge);
+
+  const verifyRes = await fetch(`${BACKEND_API}/api/auth/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ address: wCfg.address, signature }),
+  });
+  const verifyJson = await verifyRes.json();
+  const token = verifyJson?.data?.token || verifyJson?.token;
+  if (!token) throw new Error(verifyJson?.message || "Xác thực ví Farmer thất bại.");
+
+  farmerJwt = token;
+  activeFarmerKey = key;
+  $("farmer-auth-status").textContent = `Đã xác thực: ${wCfg.label}`;
+  return token;
+}
+
+$("farmer-wallet-select").onchange = () => {
+  farmerJwt = null;
+  $("farmer-auth-status").textContent = "Sẽ tự ký EIP-191 khi đăng bán";
+};
+
+$("btn-open-publish").onclick = () => {
+  if (!lastResult) return;
+  const wCfg = FARMER_WALLETS[$("farmer-wallet-select")?.value || "farmer1"];
+  const isSeed = currentStage === "seed";
+  const sp = $("res-species").textContent || (isSeed ? "Tôm Giống (Post-Larvae PL)" : "Tôm Thẻ Chân Trắng");
+  const batch = $("batch-code")?.value?.trim() || "LOT-THUHOACH-01";
+  const priceNum = Number(lastResult.suggestedUnitPrice) || (isSeed ? 1450000 : 185000);
+
+  $("pub-title").value = `Lô ${sp} (${batch}) — Đã kiểm định ${lastResult.shrimpCount || 0} con`;
+  $("pub-species").value = sp;
+  $("pub-unit").value = isSeed ? "vạn con" : "kg";
+  $("pub-qty").value = isSeed ? "50" : "500";
+  $("pub-moq").value = isSeed ? "5" : "100";
+  $("pub-price").value = String(priceNum);
+  $("pub-date").value = new Date().toISOString().slice(0, 10);
+  $("pub-province").value = wCfg.province;
+  $("pub-origin").value = wCfg.origin;
+  $("pub-desc").value = `Đăng trực tiếp từ ShrimpCounter Farmer App (${lastResult.sessionCode}). AI đếm: ${lastResult.shrimpCount || 0} con, phân hạng: ${lastResult.grade || "Đạt chuẩn"}, độ đồng đều: ${Number(lastResult.uniformityPercent || 0).toFixed(1)}%. GPS: ${lastResult.gpsCoords}.`;
+
+  $("publish-card").classList.remove("hidden");
+  $("publish-card").scrollIntoView({ behavior: "smooth" });
+};
+
+function showPublishStatus(html, isErr = false) {
+  const el = $("publish-status");
+  el.innerHTML = html;
+  el.className = `notice ${isErr ? "notice-err" : "notice-info"}`;
+  el.classList.remove("hidden");
+}
+
+$("publish-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $("btn-submit-publish");
+  btn.disabled = true;
+  try {
+    showPublishStatus("Bước 1/3: Đang xác thực ví Farmer (EIP-191)...");
+    const token = await ensureFarmerLogin();
+
+    showPublishStatus("Bước 2/3: Đang tạo lô tôm & đồng bộ lên Neon Cloud PostgreSQL...");
+    const payload = {
+      title: $("pub-title").value.trim(),
+      shrimp_type: $("pub-species").value.trim(),
+      shrimp_stage: currentStage,
+      quantity: Number($("pub-qty").value),
+      min_order_quantity: Number($("pub-moq").value || 0),
+      unit: $("pub-unit").value.trim(),
+      price: Number($("pub-price").value),
+      currency: "VND",
+      harvest_date: $("pub-date").value,
+      province: $("pub-province").value.trim(),
+      origin: $("pub-origin").value.trim(),
+      pond_code: $("batch-code")?.value?.trim() || "LOT-01",
+      export_certification: $("pub-cert").value,
+      description: $("pub-desc").value.trim(),
+      pricing_mode: "MARKET_PEGGED",
+      auto_assign_price: false,
+    };
+
+    const createRes = await fetch(`${BACKEND_API}/api/lots`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    const createJson = await createRes.json();
+    if (!createRes.ok) {
+      throw new Error(createJson?.message || "Tạo lô trên Sàn B2B thất bại.");
+    }
+    const createdLot = createJson?.data?.lot || createJson?.data?.result || createJson?.data || createJson;
+    const lotId = createdLot?.id;
+
+    // Upload media + run backend AI/IPFS pipeline if capturedFile exists
+    if (lotId && capturedFile) {
+      showPublishStatus("Bước 3/3: Đang đẩy video/ảnh lên IPFS & ký Smart Contract createLot()...");
+      const fd = new FormData();
+      fd.append("file", capturedFile);
+      fd.append("shrimp_stage", currentStage);
+      fd.append("weight_kg", $("sample-weight").value || "1.0");
+      await fetch(`${BACKEND_API}/api/lots/${lotId}/upload-media`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      }).catch(() => {});
+    }
+
+    // Anchor on Hardhat Smart Contract immediately
+    let txHash = "";
+    if (lotId && window.ethers) {
+      try {
+        const wCfg = FARMER_WALLETS[activeFarmerKey];
+        const provider = new window.ethers.JsonRpcProvider(HARDHAT_RPC);
+        const signer = new window.ethers.Wallet(wCfg.privateKey, provider);
+        const contract = new window.ethers.Contract(
+          CONTRACT_ADDRESS,
+          ["function createLot(uint256 _lotId, string calldata _metadataCid) external"],
+          signer,
+        );
+        const tx = await contract.createLot(BigInt(lotId), `QmFarmerAppLot${lotId}`);
+        await tx.wait();
+        txHash = tx.hash;
+      } catch {
+        // Ignore if already on-chain or Hardhat busy
+      }
+    }
+
+    showPublishStatus(
+      `<strong>Đăng bán thành công lô #${lotId || ""}.</strong> Lô hàng đã được niêm yết lên Sàn Web B2B.` +
+        (txHash ? `<br/><span class="meta-mono">TX On-chain: ${txHash.slice(0, 20)}...</span>` : "") +
+        `<br/><a href="http://localhost:5173/lots/${lotId}" target="_blank" style="display:inline-block;margin-top:6px;font-weight:700;color:var(--brand);text-decoration:underline;">Xem lô vừa đăng trên Sàn Web B2B</a>`,
+    );
+  } catch (err) {
+    showPublishStatus(`Lỗi đăng bán: ${err.message}`, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
 

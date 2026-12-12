@@ -581,14 +581,16 @@ const FarmerLotsPage = () => {
               Blockchain và điều chỉnh giá bán.
             </p>
           </div>
-          <Link
-            to="/sell"
+          <a
+            href="http://localhost:5174"
+            target="_blank"
+            rel="noopener noreferrer"
             id="farmer-lots-create-btn"
             className="btn-primary shrink-0"
           >
             <PlusIcon className="h-4 w-4" />
-            Đăng lô hàng mới
-          </Link>
+            Mở App Farmer để Kiểm định &amp; Đăng lô
+          </a>
         </div>
 
         {chainWarningFromSell && (
@@ -693,14 +695,16 @@ const FarmerLotsPage = () => {
               bán trên Marketplace.
             </p>
             {statusFilter === "ALL" && (
-              <Link
-                to="/sell"
+              <a
+                href="http://localhost:5174"
+                target="_blank"
+                rel="noopener noreferrer"
                 id="farmer-lots-empty-cta"
                 className="btn-primary mt-5"
               >
                 <PlusIcon className="h-4 w-4" />
-                Đăng lô hàng đầu tiên
-              </Link>
+                Mở App Farmer để Đăng lô đầu tiên
+              </a>
             )}
           </div>
         ) : (
