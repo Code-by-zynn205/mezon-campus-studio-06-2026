@@ -515,12 +515,12 @@ async function runLivePriceLookupForSpecies({ species, speciesLabel, sizePerKg, 
         boxEl.innerHTML = articles
           .slice(0, 3)
           .map((a) => {
-            const pub = a.publishedAt ? fmtVnDate(a.publishedAt) : fmtVnDate(live.scrapedAt);
+            const pubText = a.publishedLabel || `Đăng: ${a.publishedAt ? fmtVnDate(a.publishedAt) : fmtVnDate(live.scrapedAt)}`;
             return `
               <a href="${a.url}" target="_blank" rel="noopener noreferrer"
                  style="display:block; padding:6px 8px; border-radius:10px; background:rgba(238,250,255,0.85); border:1px solid var(--border-subtle); text-decoration:none; color:var(--ocean-700); line-height:1.35;">
                 <div style="font-weight:600; font-size:11.5px;">${a.title} &#8599;</div>
-                <div class="meta-mono" style="margin-top:2px;">${a.publisher || "Báo thị trường"} · Đăng: ${pub}</div>
+                <div class="meta-mono" style="margin-top:2px;">${a.publisher || "Nguồn giá thị trường"} · ${pubText}</div>
               </a>
             `;
           })

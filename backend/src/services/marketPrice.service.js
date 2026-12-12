@@ -1040,8 +1040,144 @@ function resolveSpeciesSearchSpec(species, speciesLabel = "") {
   };
 }
 
+function parseVndPriceInt(str) {
+  if (!str) return null;
+  const digits = String(str).replace(/[^\d]/g, "");
+  const n = Number(digits);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function classifyTepBacCodeToSpecies(code, name) {
+  const c = String(code || "").toUpperCase();
+  const n = String(name || "").toLowerCase();
+  if (n.includes("thức ăn") || c.startsWith("TA")) return null;
+  if (n.includes("post") || n.includes("giống") || c.includes("P1") || c === "TCXG") return "Tom-Giong";
+  if (c.startsWith("THE") || n.includes("tôm thẻ")) return "Tom-The-Chun-Trang";
+  if (c.startsWith("SU") || n.includes("tôm sú")) return "Tom-Su";
+  if (c.startsWith("TCX") || n.includes("càng xanh")) return "Tom-Cang-Xanh";
+  if (c.startsWith("HUM") || n.includes("tôm hùm")) return "Tom-Hum";
+  if (c === "TOMDAT" || n.includes("tôm đất")) return "Tom-Dat";
+  return null;
+}
+
+/**
+ * Cào trực tiếp bảng giá 25 mã tôm thật trên Sàn Giá Thủy Sản Tép Bạc (https://tepbac.com/gia-thuy-san/gia/tom).
+ */
+async function scrapeTepBacLiveShrimpTable() {
+  const rows = [];
+  try {
+    const res = await fetch("https://tepbac.com/gia-thuy-san/gia/tom", {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+      },
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!res.ok) return rows;
+    const html = await res.text();
+    const trMatches = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+    for (const m of trMatches) {
+      const tr = m[1];
+      if (!/tôm/i.test(tr)) continue;
+      const href = (tr.match(/href="([^"]+)"/i) || [])[1] || "";
+      if (!href) continue;
+      const fullUrl = href.startsWith("http") ? href : `https://tepbac.com${href}`;
+      const cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((c) => stripHtmlText(c[1]));
+      const plain = stripHtmlText(tr);
+
+      const codeMatch = plain.match(/\b(THE\d+|THEP\d+|SU\d+|SUP\d+|SUGHP\d+|TCX[A-Z0-9]+|TOMDAT|HUM[A-Z0-9]+)\b/i);
+      const code = codeMatch ? codeMatch[1].toUpperCase() : "";
+      const priceMatch = plain.match(/(\d{1,3}(?:[.,]\d{3})*|\d{2,3})\s*đ\/(KG|CON)/i);
+      if (!priceMatch) continue;
+      const priceVnd = parseVndPriceInt(priceMatch[1]);
+      const unit = priceMatch[2].toLowerCase() === "con" ? "con" : "kg";
+      if (!priceVnd) continue;
+
+      const nameCell = cells[0] || plain;
+      const cleanName = nameCell
+        .replace(/🦐/g, "")
+        .replace(new RegExp(`^${code}\\s*`, "i"), "")
+        .trim();
+
+      const speciesKey = classifyTepBacCodeToSpecies(code, cleanName || plain);
+      if (!speciesKey) continue;
+
+      // Trích cỡ tôm (con/kg) từ mã hoặc tên (vd THE30 -> 30, SU40 -> 40, TCX10 -> 10)
+      const sizeMatch =
+        cleanName.match(/(\d{1,3})\s*con/i) ||
+        code.match(/^(?:THE|SU|TCX)(\d{1,3})$/i);
+      const sizeNum = sizeMatch ? Number(sizeMatch[1]) : null;
+
+      const trendMatch = plain.match(/[▲▼]\s*[-+]?\d+(?:[.,]\d+)?%|0%/);
+      const trend = trendMatch ? trendMatch[0] : "";
+
+      const updatedMatch = plain.match(/(Hôm nay|\d+\s*ngày trước|\d{2}\/\d{2}\/\d{4})/i);
+      const updatedText = updatedMatch ? updatedMatch[1] : "Mới cập nhật";
+
+      rows.push({
+        code,
+        speciesKey,
+        name: cleanName || plain.slice(0, 60),
+        sizeNum,
+        priceVnd,
+        unit,
+        trend,
+        updatedText,
+        url: fullUrl,
+        publisher: "Tép Bạc — Giá Thủy Sản",
+      });
+    }
+  } catch (err) {
+    console.warn("[MarketAI] TepBac live scrape failed:", err.message);
+  }
+  return rows;
+}
+
+/**
+ * Cào trực tiếp giá niêm yết của sản phẩm tôm biển (Tôm He, Tôm Tít / Bề Bề) trên Hải Sản Xanh.
+ */
+async function scrapeHaiSanXanhProduct(url, fallbackTitle) {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const h1 = stripHtmlText((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || fallbackTitle);
+    const h1Idx = html.indexOf("<h1");
+    const near = h1Idx > 0 ? html.slice(h1Idx, h1Idx + 2500) : html.slice(0, 2500);
+    const pMatch = near.match(/(\d{1,3}[.,]\d{3}(?:[.,]\d{3})?)\s*(?:₫|đ|&#8363;|VND)/i);
+    const priceVnd = pMatch ? parseVndPriceInt(pMatch[1]) : null;
+    if (!priceVnd) return null;
+
+    // Kiểm tra thêm khoảng giá đông lạnh / tươi sống trong phần mô tả bài viết nếu có
+    const bodyText = stripHtmlText(html);
+    const rangeMatch = bodyText.match(/(\d{3}[.,]000\s*đ?\s*[-–]\s*\d{3}[.,]000\s*đ?(?:\/kg)?)/i);
+
+    return {
+      title: `${h1} — ${priceVnd.toLocaleString("vi-VN")} đ/kg${rangeMatch ? ` (Thị trường: ${rangeMatch[1]})` : ""}`,
+      url,
+      priceVnd,
+      unit: "kg",
+      publisher: "Hải Sản Xanh — Niêm yết trực tiếp",
+      publishedLabel: `Cào trực tiếp ${new Date().toLocaleDateString("vi-VN")}`,
+      publishedAt: new Date().toISOString(),
+    };
+  } catch (err) {
+    console.warn(`[MarketAI] HaiSanXanh scrape failed for ${url}:`, err.message);
+    return null;
+  }
+}
+
 /**
  * Cào giá trực tiếp theo ĐÚNG LOÀI TÔM mà AI #1 vừa nhận diện ngay tại thời điểm Farmer kiểm định.
+ * Nguồn thật 100%:
+ * - Tép Bạc (tepbac.com/gia-thuy-san/gia/tom): Tôm Thẻ, Tôm Sú, Tôm Càng Xanh, Tôm Đất, Tôm Hùm, Tôm Giống PL
+ * - Hải Sản Xanh (haisanxanh.com): Tôm He Biển, Tôm Tít / Bề Bề
  */
 export async function liveLookupPriceBySpecies({
   species,
@@ -1051,62 +1187,84 @@ export async function liveLookupPriceBySpecies({
 }) {
   const spec = resolveSpeciesSearchSpec(species, speciesLabel);
   const scrapedAt = new Date().toISOString();
+  const todayVn = new Date().toLocaleDateString("vi-VN");
+  const sizeNum = sizePerKg != null && !Number.isNaN(Number(sizePerKg)) ? Number(sizePerKg) : null;
 
-  // 1. Tra khung giá chuẩn theo đúng loài & kích cỡ từ Neon DB / Baseline
+  // 1. Tra khung giá dự phòng từ Neon DB / Baseline
   const marketRef = await lookupMarketBasePrice({
     shrimpType: spec.key,
-    sizePerKg: sizePerKg != null && !Number.isNaN(Number(sizePerKg)) ? Number(sizePerKg) : null,
+    sizePerKg: sizeNum,
     averageSizeMm: averageSizeMm != null && !Number.isNaN(Number(averageSizeMm)) ? Number(averageSizeMm) : null,
   });
 
-  // 2. Cào nóng bài báo giá thị trường đúng loài tôm này qua Google News RSS
-  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(spec.query)}&hl=vi&gl=VN&ceid=VN:vi`;
+  let livePriceVnd = marketRef?.priceVnd ?? null;
+  let liveUnit = marketRef?.unit || (spec.key === "Tom-Giong" ? "con" : "kg");
+  let liveSizeTier = marketRef?.sizeTier || null;
   let articles = [];
-  try {
-    const res = await fetch(rssUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ShrimpChainLivePriceBot/2.0",
-        Accept: "application/xml,text/xml;q=0.9,*/*;q=0.8",
-      },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (res.ok) {
-      const xml = await res.text();
-      const parsed = [
-        ...xml.matchAll(
-          /<item>[\s\S]*?<title>(.*?)<\/title>[\s\S]*?<link>(.*?)<\/link>[\s\S]*?<pubDate>(.*?)<\/pubDate>(?:[\s\S]*?<source[^>]*>(.*?)<\/source>)?/g,
-        ),
-      ].map((m) => ({
-        title: stripHtmlText(m[1]),
-        url: stripHtmlText(m[2]),
-        publishedAt: stripHtmlText(m[3]),
-        publisher: stripHtmlText(m[4] || "Báo thị trường"),
-      }));
 
-      // Chỉ giữ bài viết có nhắc đúng tên loài tôm vừa nhận diện
-      const matched = parsed.filter((item) => {
-        const lower = item.title.toLowerCase();
-        return spec.keywords.some((kw) => lower.includes(kw));
+  // 2A. Các loài tôm biển không giao dịch tại ao (Tôm He, Tôm Tít / Bề Bề) -> cào trực tiếp Hải Sản Xanh
+  if (spec.key === "Tom-He") {
+    const item = await scrapeHaiSanXanhProduct("https://haisanxanh.com/tom-he-bien", "Tôm He Biển");
+    if (item) {
+      livePriceVnd = item.priceVnd;
+      liveUnit = "kg";
+      liveSizeTier = sizeNum ? `${sizeNum.toFixed(1)} con/kg` : "Tôm He Biển tươi";
+      articles.push(item);
+    }
+  } else if (spec.key === "Tom-Tit") {
+    const [a1, a2] = await Promise.all([
+      scrapeHaiSanXanhProduct("https://haisanxanh.com/tom-tich", "Tôm Tích / Tôm Tít"),
+      scrapeHaiSanXanhProduct("https://haisanxanh.com/be-be-tuoi-song", "Bề Bề Tươi Sống"),
+    ]);
+    const valid = [a1, a2].filter(Boolean);
+    if (valid.length) {
+      livePriceVnd = valid[0].priceVnd;
+      liveUnit = "kg";
+      articles.push(...valid);
+    }
+  } else {
+    // 2B. 6 loài tôm nuôi & tôm giống chính -> cào trực tiếp Sàn Giá Thủy Sản Tép Bạc
+    const tepbacRows = await scrapeTepBacLiveShrimpTable();
+    const matchedRows = tepbacRows.filter((r) => r.speciesKey === spec.key);
+
+    if (matchedRows.length > 0) {
+      // Sắp xếp theo cỡ tôm gần nhất với kích cỡ AI #2 vừa đo (hoặc mới cập nhật nhất)
+      const ranked = [...matchedRows].sort((a, b) => {
+        if (sizeNum != null && a.sizeNum != null && b.sizeNum != null) {
+          return Math.abs(a.sizeNum - sizeNum) - Math.abs(b.sizeNum - sizeNum);
+        }
+        const aToday = /hôm nay/i.test(a.updatedText) ? 0 : 1;
+        const bToday = /hôm nay/i.test(b.updatedText) ? 0 : 1;
+        return aToday - bToday;
       });
 
-      const list = (matched.length ? matched : parsed)
-        .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())
-        .slice(0, 4);
+      const best = ranked[0];
+      livePriceVnd = best.priceVnd;
+      liveUnit = best.unit;
+      liveSizeTier = best.sizeNum ? `${best.sizeNum} con/kg` : best.name;
 
-      articles = list;
+      articles = ranked.slice(0, 3).map((r) => ({
+        title: `${r.name} — ${r.priceVnd.toLocaleString("vi-VN")} đ/${r.unit}${r.trend ? ` (${r.trend})` : ""}`,
+        url: r.url,
+        priceVnd: r.priceVnd,
+        unit: r.unit,
+        publisher: r.publisher,
+        publishedLabel: /hôm nay/i.test(r.updatedText)
+          ? `Cập nhật: Hôm nay (${todayVn})`
+          : `Cập nhật: ${r.updatedText}`,
+        publishedAt: scrapedAt,
+      }));
     }
-  } catch (err) {
-    console.warn(`[MarketAI] Live lookup RSS error for ${spec.key}:`, err.message);
   }
 
   return {
     species: spec.key,
     speciesNameVi: spec.label,
-    searchQuery: spec.query,
+    searchQuery: spec.key,
     scrapedAt,
-    priceVnd: marketRef?.priceVnd ?? null,
-    unit: marketRef?.unit || (spec.key === "Tom-Giong" ? "con" : "kg"),
-    sizeTier: marketRef?.sizeTier || null,
+    priceVnd: livePriceVnd,
+    unit: liveUnit,
+    sizeTier: liveSizeTier,
     province: marketRef?.province || "ĐBSCL",
     articles,
   };
