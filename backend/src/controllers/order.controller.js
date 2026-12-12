@@ -5,7 +5,7 @@ async function createOrder(req, res, next) {
   try {
     const data = req.validated.body;
     const buyerId = req.user.id;
-    const result = await orderService.createOrder(data, buyerId);
+    const result = await orderService.createOrder(data, buyerId, req.user);
     return success(res, 201, result, "Create Order success");
   } catch (error) {
     next(error);

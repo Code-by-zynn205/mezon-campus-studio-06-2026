@@ -33,6 +33,10 @@ router.get(
   adminController.getFarmerApplications,
 );
 
+router.get("/buyer-applications", adminController.getBuyerApplications);
+router.post("/buyer-applications/:id/approve", adminController.approveBuyer);
+router.post("/buyer-applications/:id/reject", adminController.rejectBuyer);
+
 router.get("/stats", adminController.getStats);
 
 router.get(

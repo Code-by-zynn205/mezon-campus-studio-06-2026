@@ -8,7 +8,7 @@ function generateOrderCode() {
   return `PO-${datePart}-${randPart}`;
 }
 
-async function createOrder(data, buyerId) {
+async function createOrder(data, buyerId, requestUser = null) {
   const lot = await orderRepository.findLotForOrder(data.lotId);
   if (!lot) {
     throw new ApiError(404, "Lot not found");
@@ -36,15 +36,39 @@ async function createOrder(data, buyerId) {
     );
   }
 
-  const moq =
-    lot.min_order_quantity !== null && lot.min_order_quantity !== undefined
-      ? Number(lot.min_order_quantity)
-      : 0;
-  if (moq > 0 && availQty >= moq && reqQty < moq) {
-    throw new ApiError(
-      400,
-      `Đơn hàng B2B yêu cầu số lượng tối thiểu (MOQ) là ${moq} ${lot.unit}`,
-    );
+  const isRetailUser = String(requestUser?.role || "").toUpperCase() === "USER";
+  const isSeedLot =
+    String(lot.shrimp_stage || "").toLowerCase() === "seed" ||
+    String(lot.unit || "").toLowerCase().includes("vạn");
+  const retailMaxQty = isSeedLot ? 2 : 20;
+
+  if (isRetailUser) {
+    if (reqQty > retailMaxQty) {
+      throw new ApiError(
+        403,
+        `Tài khoản Khách hàng lẻ (USER) chỉ được đặt mua lẻ tối đa ${retailMaxQty} ${lot.unit}. Để đặt mua sỉ B2B số lượng lớn và xuất hóa đơn VAT, vui lòng nộp hồ sơ KYB nâng cấp lên Khách hàng Doanh nghiệp (BUYER) tại trang Hồ sơ.`,
+      );
+    }
+    if (
+      (data.invoice_tax_code && String(data.invoice_tax_code).trim() !== "") ||
+      (data.invoice_company_name && String(data.invoice_company_name).trim() !== "")
+    ) {
+      throw new ApiError(
+        403,
+        "Tài khoản Khách hàng lẻ (USER) không hỗ trợ xuất hóa đơn VAT doanh nghiệp. Vui lòng đăng ký nâng cấp lên Doanh nghiệp (BUYER) tại trang Hồ sơ.",
+      );
+    }
+  } else {
+    const moq =
+      lot.min_order_quantity !== null && lot.min_order_quantity !== undefined
+        ? Number(lot.min_order_quantity)
+        : 0;
+    if (moq > 0 && availQty >= moq && reqQty < moq) {
+      throw new ApiError(
+        400,
+        `Đơn hàng B2B yêu cầu số lượng tối thiểu (MOQ) là ${moq} ${lot.unit}`,
+      );
+    }
   }
 
   const unitPrice = Number(lot.price);

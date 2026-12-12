@@ -184,7 +184,7 @@ def _is_bubble_or_glare_artifact(frame: np.ndarray, bbox: List[float], stage: st
                 return True
     return False
 
-
+# khử đếm trùng
 def cluster_rescue_nms(
     frame: np.ndarray,
     boxes: List[List[float]],
@@ -520,7 +520,7 @@ def _deduplicate_seed_detections(dets: List[Dict], iou_thresh: float = 0.32, cen
             kept.append(cand)
     return kept
 
-
+# cắt lưới 2x2
 def detect_shrimp_tiled(
     frame: np.ndarray,
     conf: float = DEFAULT_SEED_CONF,

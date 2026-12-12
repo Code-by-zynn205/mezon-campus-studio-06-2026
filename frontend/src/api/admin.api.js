@@ -60,6 +60,18 @@ export const rejectFarmerApplication = (id, rejection_reason) =>
   api.post(`/api/admin/farmer-applications/${id}/reject`, { rejection_reason });
 
 /**
+ * Hồ sơ đăng ký Khách hàng Doanh nghiệp (BUYER KYB)
+ */
+export const getBuyerApplications = (params = {}) =>
+  api.get("/api/admin/buyer-applications", { params });
+
+export const approveBuyerApplication = (id) =>
+  api.post(`/api/admin/buyer-applications/${id}/approve`);
+
+export const rejectBuyerApplication = (id, rejection_reason) =>
+  api.post(`/api/admin/buyer-applications/${id}/reject`, { rejection_reason });
+
+/**
  * Kho Bằng Chứng AI Cào Giá Thị Trường 05:00 Sáng (SHA-256 Audit Proof)
  */
 export const getAdminMarketEvidence = (limit = 15) =>

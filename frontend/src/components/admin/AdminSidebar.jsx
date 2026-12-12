@@ -32,6 +32,13 @@ const AdminSidebar = ({ activeTab, onTabChange, pendingCount = 0 }) => {
       badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
     },
     {
+      key: "BUYER_APPLICATIONS",
+      label: "Duyệt hồ sơ Buyer",
+      icon: DocumentCheckIcon,
+      badge: "B2B",
+      badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    },
+    {
       key: "LOTS_MANAGEMENT",
       label: "Quản lý Lô hàng",
       icon: ShoppingBagIcon,

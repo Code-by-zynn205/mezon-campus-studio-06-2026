@@ -5,6 +5,7 @@ import { getAdminStats } from "../api/admin.api";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminAnalyticsTab from "../components/admin/AdminAnalyticsTab";
 import FarmerApplicationsTab from "../components/admin/FarmerApplicationsTab";
+import BuyerApplicationsTab from "../components/admin/BuyerApplicationsTab";
 import LotsManagementTab from "../components/admin/LotsManagementTab";
 import UsersManagementTab from "../components/admin/UsersManagementTab";
 import EscrowDisputesTab from "../components/admin/EscrowDisputesTab";
@@ -76,6 +77,7 @@ const AdminDashboardPage = () => {
             )}
             {activeTab === "MARKET_EVIDENCE" && <MarketEvidenceTab />}
             {activeTab === "FARMER_APPLICATIONS" && <FarmerApplicationsTab />}
+            {activeTab === "BUYER_APPLICATIONS" && <BuyerApplicationsTab />}
             {activeTab === "LOTS_MANAGEMENT" && <LotsManagementTab />}
             {activeTab === "USERS_MANAGEMENT" && <UsersManagementTab />}
             {activeTab === "ESCROW_DISPUTES" && <EscrowDisputesTab />}

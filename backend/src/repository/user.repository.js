@@ -1,11 +1,33 @@
 // src/repository/user.repository.js
 import prisma from "../lib/prisma.js";
 
-async function registerBuyer({ where, updateData }) {
-  return await prisma.user.update({
-    where,
-    data: updateData,
-  });
+async function registerBuyer({ where, userData, buyerData }) {
+  return await prisma.$transaction([
+    prisma.user.update({
+      where,
+      data: userData,
+    }),
+    prisma.buyerApplication.upsert({
+      where: { user_id: buyerData.user_id },
+      update: {
+        company_name: buyerData.company_name,
+        tax_code: buyerData.tax_code,
+        business_license_no: buyerData.business_license_no,
+        legal_representative: buyerData.legal_representative,
+        headquarters_address: buyerData.headquarters_address,
+        warehouse_address: buyerData.warehouse_address,
+        monthly_volume_tons: buyerData.monthly_volume_tons,
+        bank_name: buyerData.bank_name,
+        bank_account_no: buyerData.bank_account_no,
+        phone: buyerData.phone,
+        email: buyerData.email,
+        status: "PENDING",
+        rejection_reason: null,
+        submitted_at: new Date(),
+      },
+      create: buyerData,
+    }),
+  ]);
 }
 
 async function registerFarmer({ where, userData, farmerData }) {
@@ -44,6 +66,7 @@ async function findUserByWalletAddress(walletAddress) {
     },
     include: {
       farmer_application: true,
+      buyer_application: true,
     },
   });
 }
@@ -51,7 +74,7 @@ async function findUserByWalletAddress(walletAddress) {
 async function findUserById(id) {
   return await prisma.user.findUnique({
     where: { id: Number(id) },
-    include: { farmer_application: true },
+    include: { farmer_application: true, buyer_application: true },
   });
 }
 
@@ -113,7 +136,7 @@ async function updateProfile(userId, { userFields, farmFields }) {
 
     return await tx.user.findUnique({
       where: { id: uid },
-      include: { farmer_application: true },
+      include: { farmer_application: true, buyer_application: true },
     });
   });
 }

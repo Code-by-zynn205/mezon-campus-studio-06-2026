@@ -172,11 +172,44 @@ async function triggerMarketScrape(req, res, next) {
   }
 }
 
+async function getBuyerApplications(req, res, next) {
+  try {
+    const result = await adminService.getBuyerApplications(req.query || {});
+    return success(res, 200, { result, ...result }, "Get buyer applications success");
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function approveBuyer(req, res, next) {
+  try {
+    const { id } = req.params;
+    const result = await adminService.approveBuyer(id, req.user.id);
+    return success(res, 200, { result }, "Approved enterprise buyer KYB successfully");
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function rejectBuyer(req, res, next) {
+  try {
+    const { id } = req.params;
+    const reason = req.body?.rejection_reason || req.body?.reason || "";
+    const result = await adminService.rejectBuyer(id, reason, req.user.id);
+    return success(res, 200, { result }, "Rejected buyer KYB application");
+  } catch (error) {
+    next(error);
+  }
+}
+
 export default {
   getFarmerApplications,
   rejectFarmer,
   approveFarmer,
   findFarmerById,
+  getBuyerApplications,
+  approveBuyer,
+  rejectBuyer,
   getStats,
   getAllUsers,
   toggleUserStatus,

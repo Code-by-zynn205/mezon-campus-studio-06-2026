@@ -91,6 +91,12 @@ const BuyModalContent = ({ onClose, lot }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
 
+  const isRetailUser = String(user?.role || "").toUpperCase() === "USER";
+  const isSeedLot =
+    String(lot.shrimp_stage || "").toLowerCase() === "seed" ||
+    String(lot.unit || "").toLowerCase().includes("vạn");
+  const retailMaxQty = isSeedLot ? 2 : 20;
+
   const maxQty = Number(lot.quantity) || 0;
   const moq =
     lot.min_order_quantity != null && Number(lot.min_order_quantity) > 0
@@ -115,7 +121,14 @@ const BuyModalContent = ({ onClose, lot }) => {
       setError("Vui lòng nhập số lượng hợp lệ.");
       return;
     }
-    if (moq > 0 && maxQty >= moq && qty < moq) {
+    if (isRetailUser) {
+      if (qty > retailMaxQty) {
+        setError(
+          `Tài khoản Khách hàng lẻ (USER) chỉ được đặt mua tối đa ${retailMaxQty} ${lot.unit}. Muốn mua sỉ B2B số lượng lớn & xuất hóa đơn VAT, hãy nộp hồ sơ KYB nâng cấp lên Doanh nghiệp (BUYER) tại trang Hồ sơ.`,
+        );
+        return;
+      }
+    } else if (moq > 0 && maxQty >= moq && qty < moq) {
       setError(
         `Đơn hàng B2B yêu cầu số lượng đặt tối thiểu (MOQ) là ${formatNumber(moq)} ${lot.unit}.`,
       );
@@ -147,9 +160,9 @@ const BuyModalContent = ({ onClose, lot }) => {
         recipient_phone: recipientPhone.trim(),
         shipping_address: shippingAddress.trim(),
         requested_delivery_date: requestedDeliveryDate || undefined,
-        invoice_company_name: needEInvoice ? invoiceCompany.trim() : undefined,
-        invoice_tax_code: needEInvoice ? invoiceTaxCode.trim() : undefined,
-        invoice_address: needEInvoice ? invoiceAddress.trim() : undefined,
+        invoice_company_name: !isRetailUser && needEInvoice ? invoiceCompany.trim() : undefined,
+        invoice_tax_code: !isRetailUser && needEInvoice ? invoiceTaxCode.trim() : undefined,
+        invoice_address: !isRetailUser && needEInvoice ? invoiceAddress.trim() : undefined,
         notes: notes.trim() || undefined,
       });
       const order = res.data?.data?.result ?? res.data?.data ?? res.data;
@@ -224,6 +237,32 @@ const BuyModalContent = ({ onClose, lot }) => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+            {isRetailUser ? (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold">
+                    Chế độ Khách hàng lẻ (USER) — Mua tối đa {retailMaxQty} {lot.unit}, không xuất VAT
+                  </span>
+                  <Link
+                    to="/profile"
+                    onClick={onClose}
+                    className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-700"
+                  >
+                    Nâng cấp lên Doanh nghiệp (BUYER) →
+                  </Link>
+                </div>
+                <p className="mt-1 text-[11px] text-amber-800">
+                  Khách hàng Doanh nghiệp (BUYER đã duyệt KYB MST/GPKD) mới được đặt mua sỉ B2B số lượng lớn &amp; xuất hóa đơn VAT điện tử.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900">
+                <span className="font-bold">
+                  Khách hàng Doanh nghiệp ({user?.role || "BUYER"} · Đã xác minh KYB)
+                </span>{" "}
+                — Được đặt mua sỉ B2B không giới hạn (≥ MOQ) &amp; xuất hóa đơn VAT điện tử.
+              </div>
+            )}
             <div className="border-b border-slate-100 pb-3">
               <p className="truncate text-sm font-semibold text-slate-900">
                 {lot.title}

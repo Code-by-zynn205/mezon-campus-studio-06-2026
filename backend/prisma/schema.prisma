@@ -39,6 +39,7 @@ model user {
   reviews              review[]
 
   farmer_application FarmerApplication?
+  buyer_application  BuyerApplication?
 
   @@index([role])
   @@index([created_at])
@@ -275,6 +276,35 @@ model FarmerApplication {
   farming_area_ha      Decimal?
   vietgap_cert_no      String?
   annual_capacity_tons Decimal?
+
+  phone String?
+  email String?
+
+  submitted_at     DateTime  @default(now())
+  reviewed_at      DateTime?
+  reviewed_by      Int?
+  rejection_reason String?
+
+  user user @relation(fields: [user_id], references: [id])
+
+  @@index([status])
+  @@index([submitted_at])
+}
+
+model BuyerApplication {
+  id      Int                     @id @default(autoincrement())
+  user_id Int                     @unique
+  status  FarmerApplicationStatus @default(PENDING)
+
+  company_name         String
+  tax_code             String
+  business_license_no  String
+  legal_representative String
+  headquarters_address String
+  warehouse_address    String?
+  monthly_volume_tons  Decimal?
+  bank_name            String?
+  bank_account_no      String?
 
   phone String?
   email String?

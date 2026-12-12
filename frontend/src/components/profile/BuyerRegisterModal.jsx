@@ -17,6 +17,8 @@ const BuyerRegisterModalContent = ({
     business_license_no: defaultValues.business_license_no || "",
     legal_representative: defaultValues.legal_representative || "",
     headquarters_address: defaultValues.headquarters_address || "",
+    warehouse_address: defaultValues.warehouse_address || "",
+    monthly_volume_tons: defaultValues.monthly_volume_tons || "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -36,9 +38,15 @@ const BuyerRegisterModalContent = ({
       !formData.email.trim() ||
       !formData.phone.trim() ||
       !formData.company.trim() ||
-      !formData.country.trim()
+      !formData.country.trim() ||
+      !formData.tax_code.trim() ||
+      !formData.business_license_no.trim() ||
+      !formData.legal_representative.trim() ||
+      !formData.headquarters_address.trim()
     ) {
-      setError("Vui lòng điền đầy đủ các trường thông tin bắt buộc (*).");
+      setError(
+        "Vui lòng điền đầy đủ thủ tục pháp lý doanh nghiệp bắt buộc (*) gồm MST, Số GPKD, Đại diện pháp luật và Địa chỉ trụ sở.",
+      );
       return;
     }
 
@@ -77,7 +85,7 @@ const BuyerRegisterModalContent = ({
                 Đăng ký tài khoản Thu mua Doanh nghiệp (B2B Buyer)
               </h3>
               <p className="text-xs text-slate-500">
-                Hoàn thiện pháp nhân để đặt mua sỉ &amp; xuất hóa đơn VAT điện tử
+                Nộp hồ sơ pháp nhân KYB để Admin phê duyệt nâng từ Khách lẻ (USER) lên Doanh nghiệp (BUYER)
               </p>
             </div>
           </div>

@@ -1,0 +1,10 @@
+{
+  "name": "ShrimpCounter — App Hỗ Trợ Nông Dân AI",
+  "short_name": "ShrimpCounter",
+  "description": "Ứng dụng di động độc lập hỗ trợ Farmer kiểm đếm tôm, đo cỡ con/kg, xuất Heatmap 4x4 kèm dấu xác thực Live Camera GPS & tra giá tôm 05:00 sáng.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#062338",
+  "theme_color": "#0284c7"
+}
+

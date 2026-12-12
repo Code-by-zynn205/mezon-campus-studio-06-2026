@@ -50,6 +50,7 @@ from app.config import (
     infer_model_metadata,
 )
 from app.schemas import AnalyzeResult, ShrimpDetection
+from app.services.calibration_service import detect_aruco_scale, draw_aruco_overlay
 from app.services.species_service import classify_shrimp_species
 from app.services.yolo_service import (
     _extract_foreground_mask,
@@ -134,9 +135,10 @@ def estimate_true_body_length_px(frame: np.ndarray, bbox: List[float], stage: st
 
 
 def _length_to_sizes(length_px: float, stage: str, custom_px_to_cm: Optional[float] = None) -> Tuple[float, float]:
-    """Trả về (size_cm, size_mm) từ chiều dài thân thực (px)."""
+    """Trả về (size_cm, size_mm) từ chiều dài thân thực (px). Hỗ trợ tự động hiệu chỉnh bằng thẻ ArUco 5x5cm."""
     if stage == "seed":
-        size_mm = round(length_px * SEED_PIXEL_TO_MM_RATIO, 2)
+        ratio_mm = (custom_px_to_cm * 10.0) if (custom_px_to_cm and custom_px_to_cm > 0) else SEED_PIXEL_TO_MM_RATIO
+        size_mm = round(length_px * ratio_mm, 2)
         size_cm = round(size_mm / 10.0, 2)
         return size_cm, size_mm
     ratio_cm = custom_px_to_cm if (custom_px_to_cm and custom_px_to_cm > 0) else PIXEL_TO_CM_RATIO
@@ -1289,7 +1291,7 @@ class _ConveyorCoastingTracker:
                 "last_frame": raw_frame_idx,
             }
             outputs.append((bbox[0], bbox[1], bbox[2], bbox[3], tid, score, 1))
-
+# tôm siêu nhỏ
         if not has_rigid:
             self._update_global_flow()
         return outputs
@@ -1463,8 +1465,12 @@ def run_pipeline_image(
             "Không phát hiện được tôm nào trong ảnh tải lên. Vui lòng kiểm tra lại độ nét và ánh sáng."
         )
 
+    calib = detect_aruco_scale(frame)
     custom_px_to_cm: Optional[float] = None
-    if resolved_stage == "commercial" and belt_width_cm and belt_width_cm > 0:
+    if calib.get("calibrated") and calib.get("cmPerPx"):
+        custom_px_to_cm = float(calib["cmPerPx"])
+        draw_aruco_overlay(frame, calib)
+    elif resolved_stage == "commercial" and belt_width_cm and belt_width_cm > 0:
         custom_px_to_cm = float(belt_width_cm) / max(40.0, float(min(frame.shape[0], frame.shape[1])))
 
     detections: List[ShrimpDetection] = []
@@ -1541,6 +1547,7 @@ def run_pipeline_image(
         estimatedTotalValue=pricing["estimated_total_value"],
         averageDetectionConfidence=avg_conf,
         processedFrames=1,
+        calibration=calib,
         auditSummary=audit_summary or None,
         inferenceConfig={
             "model": os.path.basename(resolved_model),
@@ -2104,6 +2111,7 @@ def run_pipeline_video(
         averageDetectionConfidence=avg_conf,
         processedFrames=processed_frames,
         beltRoiBounds=belt_roi_bounds,
+        calibration=detect_aruco_scale(species_frame) if 'species_frame' in locals() and species_frame is not None else None,
         auditSummary=audit_summary,
         inferenceConfig={
             "model": os.path.basename(resolved_model),

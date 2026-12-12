@@ -774,26 +774,45 @@ const ProfilePage = () => {
                     <div className="mt-5 grid gap-4 sm:grid-cols-2">
                       <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div>
-                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                            <ShoppingBagIcon className="h-5 w-5" />
+                          <div className="flex items-center justify-between">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                              <ShoppingBagIcon className="h-5 w-5" />
+                            </div>
+                            {user?.buyer_application_status === "PENDING" && (
+                              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-700">
+                                Chờ Admin duyệt KYB
+                              </span>
+                            )}
                           </div>
                           <h3 className="mt-3 text-sm font-bold text-slate-900">
-                            Người mua hàng (Buyer)
+                            Khách hàng Doanh nghiệp (BUYER B2B)
                           </h3>
                           <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            Kích hoạt tức thì để đặt mua tôm thương phẩm và tôm
-                            giống với bảo lãnh ký quỹ Smart Contract.
+                            Nộp hồ sơ pháp nhân đầy đủ (MST, GPKD, Đại diện pháp
+                            luật, Trụ sở) để Admin duyệt nâng từ Khách lẻ (USER)
+                            lên Doanh nghiệp mua sỉ không giới hạn &amp; xuất VAT.
                           </p>
+                          {user?.buyer_application_status === "REJECTED" && (
+                            <p className="mt-2 text-xs text-rose-600">
+                              Hồ sơ bị từ chối:{" "}
+                              {user?.buyer_rejection_reason || "Vui lòng bổ sung lại."}
+                            </p>
+                          )}
                         </div>
                         <button
                           type="button"
                           id="profile-activate-buyer"
                           onClick={() => setIsBuyerModalOpen(true)}
-                          disabled={isLoading}
-                          className="btn-primary mt-5 w-full justify-center"
+                          disabled={
+                            isLoading ||
+                            user?.buyer_application_status === "PENDING"
+                          }
+                          className="btn-primary mt-5 w-full justify-center disabled:opacity-60"
                         >
                           <ShoppingBagIcon className="h-4 w-4" />
-                          Kích hoạt Buyer
+                          {user?.buyer_application_status === "PENDING"
+                            ? "Đang chờ Admin thẩm định KYB"
+                            : "Nộp hồ sơ lên Doanh nghiệp (BUYER)"}
                         </button>
                       </article>
 

@@ -48,6 +48,14 @@ function formatProfileResponse(user) {
         : null,
     farmer_application_status: user.farmer_application?.status || null,
     rejection_reason: user.farmer_application?.rejection_reason || null,
+    buyer_application_status: user.buyer_application?.status || null,
+    buyer_rejection_reason: user.buyer_application?.rejection_reason || null,
+    warehouse_address: user.buyer_application?.warehouse_address || null,
+    monthly_volume_tons:
+      user.buyer_application?.monthly_volume_tons !== null &&
+      user.buyer_application?.monthly_volume_tons !== undefined
+        ? Number(user.buyer_application.monthly_volume_tons)
+        : null,
   };
 }
 
@@ -57,28 +65,44 @@ async function registerBuyer(id, data) {
   }
 
   const existing = await userRepository.findUserById(id);
-  const nextRole =
-    existing?.role === "ADMIN" || existing?.role === "FARMER"
-      ? existing.role
-      : "BUYER";
+  if (existing?.role === "BUYER") {
+    throw new ApiError(400, "Tài khoản của bạn đã được xác minh Doanh nghiệp (BUYER)");
+  }
+  if (existing?.role === "FARMER" || existing?.role === "ADMIN") {
+    throw new ApiError(400, "Tài khoản hiện tại không cần nộp đơn nâng cấp Buyer");
+  }
 
   const where = { id: Number(id) };
-  const updateData = {
+  const userData = {
     full_name: data.full_name,
     email: data.email,
     phone: data.phone,
     company: data.company,
     country: data.country,
-    tax_code: data.tax_code || null,
-    business_license_no: data.business_license_no || null,
-    legal_representative: data.legal_representative || null,
-    headquarters_address: data.headquarters_address || null,
+    tax_code: data.tax_code,
+    business_license_no: data.business_license_no,
+    legal_representative: data.legal_representative,
+    headquarters_address: data.headquarters_address,
     bank_name: data.bank_name || null,
     bank_account_no: data.bank_account_no || null,
-    role: nextRole,
   };
-  const updated = await userRepository.registerBuyer({ where, updateData });
-  const full = await userRepository.findUserById(updated.id);
+  const buyerData = {
+    user_id: Number(id),
+    company_name: data.company,
+    tax_code: data.tax_code,
+    business_license_no: data.business_license_no,
+    legal_representative: data.legal_representative,
+    headquarters_address: data.headquarters_address,
+    warehouse_address: data.warehouse_address || null,
+    monthly_volume_tons: toOptionalDecimal(data.monthly_volume_tons) ?? null,
+    bank_name: data.bank_name || null,
+    bank_account_no: data.bank_account_no || null,
+    phone: data.phone,
+    email: data.email,
+    status: "PENDING",
+  };
+  await userRepository.registerBuyer({ where, userData, buyerData });
+  const full = await userRepository.findUserById(Number(id));
   return formatProfileResponse(full);
 }
 

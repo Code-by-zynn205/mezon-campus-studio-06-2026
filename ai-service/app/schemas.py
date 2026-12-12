@@ -34,6 +34,7 @@ class AnalyzeResult(BaseModel):
     averageDetectionConfidence: float = Field(..., ge=0.0, le=1.0)
     processedFrames: int
     beltRoiBounds: Optional[List[int]] = None
+    calibration: Optional[Dict[str, Any]] = None
     auditSummary: Optional[Dict[str, Any]] = None
     inferenceConfig: Dict[str, Any]
     detections: List[ShrimpDetection]

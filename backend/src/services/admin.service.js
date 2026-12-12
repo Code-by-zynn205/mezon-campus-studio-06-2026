@@ -1,4 +1,5 @@
 import adminRepository from "../repository/admin.repository.js";
+import prisma from "../lib/prisma.js";
 import lotService from "./lot.service.js";
 import ApiError from "../utils/ApiError.js";
 
@@ -178,11 +179,99 @@ async function getAdminEscrows({
   };
 }
 
+async function getBuyerApplications({ page = 1, limit = 15, status } = {}) {
+  const p = Math.max(1, Number(page) || 1);
+  const l = Math.min(50, Math.max(1, Number(limit) || 15));
+  const skip = (p - 1) * l;
+  const where = {};
+  if (status && status !== "ALL") {
+    where.status = status;
+  }
+  const [buyers, total] = await Promise.all([
+    prisma.buyerApplication.findMany({
+      where,
+      take: l,
+      skip,
+      orderBy: { submitted_at: "desc" },
+      include: {
+        user: {
+          select: {
+            id: true,
+            wallet_address: true,
+            full_name: true,
+            email: true,
+            phone: true,
+            role: true,
+          },
+        },
+      },
+    }),
+    prisma.buyerApplication.count({ where }),
+  ]);
+  return {
+    buyers,
+    pagination: { page: p, limit: l, total, totalPages: Math.ceil(total / l) },
+  };
+}
+
+async function approveBuyer(id, adminId) {
+  const app = await prisma.buyerApplication.findUnique({ where: { id: Number(id) } });
+  if (!app) {
+    throw new ApiError(404, "Không tìm thấy hồ sơ đăng ký Buyer doanh nghiệp");
+  }
+  if (app.status !== "PENDING") {
+    throw new ApiError(400, "Hồ sơ Buyer này đã được xử lý trước đó");
+  }
+  return await prisma.$transaction([
+    prisma.buyerApplication.update({
+      where: { id: app.id },
+      data: {
+        status: "APPROVED",
+        reviewed_at: new Date(),
+        reviewed_by: Number(adminId),
+        rejection_reason: null,
+      },
+    }),
+    prisma.user.update({
+      where: { id: app.user_id },
+      data: {
+        role: "BUYER",
+        company: app.company_name,
+        tax_code: app.tax_code,
+        business_license_no: app.business_license_no,
+        legal_representative: app.legal_representative,
+        headquarters_address: app.headquarters_address,
+        bank_name: app.bank_name,
+        bank_account_no: app.bank_account_no,
+      },
+    }),
+  ]);
+}
+
+async function rejectBuyer(id, rejection_reason, adminId) {
+  const app = await prisma.buyerApplication.findUnique({ where: { id: Number(id) } });
+  if (!app) {
+    throw new ApiError(404, "Không tìm thấy hồ sơ đăng ký Buyer doanh nghiệp");
+  }
+  return await prisma.buyerApplication.update({
+    where: { id: app.id },
+    data: {
+      status: "REJECTED",
+      rejection_reason: rejection_reason || "Hồ sơ pháp lý doanh nghiệp chưa đạt yêu cầu",
+      reviewed_at: new Date(),
+      reviewed_by: Number(adminId),
+    },
+  });
+}
+
 export default {
   getFarmerApplications,
   approveFarmer,
   rejectFarmer,
   findFarmerById,
+  getBuyerApplications,
+  approveBuyer,
+  rejectBuyer,
   getStats,
   getAllUsers,
   toggleUserStatus,
