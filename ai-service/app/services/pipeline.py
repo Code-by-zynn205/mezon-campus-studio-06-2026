@@ -15,6 +15,7 @@ SHRIMPCHAIN AI PIPELINE — THUẬT TOÁN ĐẾM TÔM & XỬ LÝ CHỒNG LẤN /
      trùng trên 1 con nhưng vẫn giữ nguyên 2 con nằm sát/chồng nhẹ lên nhau.
 ================================================================================
 """
+import gc
 import logging
 import math
 import os
@@ -308,8 +309,21 @@ def _build_conveyor_temporal_context(video_path: str, roi_mask: Optional[np.ndar
         return None
 
     h, w = samples[0].shape[:2]
-    stack = np.stack(samples, axis=0)
-    median_bgr = np.median(stack, axis=0).astype(np.uint8)
+    # Tính median trên ảnh thu nhỏ (<= 480px) rồi nội suy ngược để tránh tràn RAM (~1.2GB) trên máy CPU
+    med_sc = min(1.0, 480.0 / max(h, w))
+    mw, mh = max(32, int(round(w * med_sc))), max(32, int(round(h * med_sc)))
+    small_stack = np.stack(
+        [cv2.resize(f, (mw, mh), interpolation=cv2.INTER_AREA) for f in samples[:16]],
+        axis=0,
+    )
+    median_small = np.median(small_stack, axis=0).astype(np.uint8)
+    del small_stack
+    median_bgr = (
+        cv2.resize(median_small, (w, h), interpolation=cv2.INTER_LINEAR)
+        if (mw != w or mh != h)
+        else median_small
+    )
+    del median_small
 
     sc = min(1.0, 280.0 / max(h, w))
     sw, sh = max(32, int(round(w * sc))), max(32, int(round(h * sc)))
@@ -415,6 +429,8 @@ def _build_conveyor_temporal_context(video_path: str, roi_mask: Optional[np.ndar
                 if slp <= -2.5:
                     belt_anchor_line_params = (float(slp), float(icp), float(0.42 * h))
 
+    del samples
+    gc.collect()
     return {
         "median_bgr": median_bgr,
         "motion_full": motion_full,
