@@ -15,6 +15,7 @@ SHRIMPCHAIN AI PIPELINE — THUẬT TOÁN ĐẾM TÔM & XỬ LÝ CHỒNG LẤN /
      trùng trên 1 con nhưng vẫn giữ nguyên 2 con nằm sát/chồng nhẹ lên nhau.
 ================================================================================
 """
+import base64
 import gc
 import logging
 import math
@@ -998,6 +999,67 @@ def _compute_and_render_seed_grid_audit(
     return grid_counts
 
 
+def _encode_annotated_preview(
+    frame: Optional[np.ndarray],
+    boxes: List[List[float]],
+    total_count: int,
+    label_text: str,
+    is_seed: bool = False,
+    line_axis: Optional[str] = None,
+    line_pos: Optional[int] = None,
+) -> Optional[str]:
+    """Vẽ ảnh đối chiếu (bounding boxes / chấm tâm PL + vạch đếm + HUD) nén JPEG base64 gọn nhẹ (~35KB)."""
+    if frame is None or frame.size == 0:
+        return None
+    try:
+        vis = frame.copy()
+        h, w = vis.shape[:2]
+        if line_axis == "x" and line_pos is not None:
+            cv2.line(vis, (int(line_pos), 0), (int(line_pos), h), (0, 230, 255), 3)
+        elif line_axis == "y" and line_pos is not None:
+            cv2.line(vis, (0, int(line_pos)), (w, int(line_pos)), (0, 230, 255), 3)
+
+        use_dots = is_seed or len(boxes) > 60
+        for idx, b in enumerate(boxes):
+            x1, y1, x2, y2 = int(round(b[0])), int(round(b[1])), int(round(b[2])), int(round(b[3]))
+            if use_dots:
+                cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+                cv2.circle(vis, (cx, cy), 5, (0, 245, 255), 1, cv2.LINE_AA)
+                cv2.circle(vis, (cx, cy), 2, (30, 220, 90), -1, cv2.LINE_AA)
+            else:
+                cv2.rectangle(vis, (x1, y1), (x2, y2), (40, 225, 110), 2)
+                if len(boxes) <= 45:
+                    cv2.putText(vis, f"#{idx + 1}", (x1, max(14, y1 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (40, 225, 110), 1, cv2.LINE_AA)
+
+        max_w = 720
+        if w > max_w:
+            sc = max_w / float(w)
+            vis = cv2.resize(vis, (max_w, max(64, int(round(h * sc)))), interpolation=cv2.INTER_AREA)
+
+        ascii_lbl = (
+            unicodedata.normalize("NFKD", str(label_text).replace("đ", "d").replace("Đ", "D"))
+            .encode("ascii", "ignore")
+            .decode("ascii")
+        )
+        cv2.rectangle(vis, (8, 8), (min(vis.shape[1] - 8, 430), 42), (10, 26, 44), -1)
+        cv2.putText(
+            vis,
+            f"AI Count: {total_count} | {ascii_lbl[:34]}",
+            (16, 30),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.55,
+            (80, 245, 160),
+            2,
+            cv2.LINE_AA,
+        )
+        ok, buf = cv2.imencode(".jpg", vis, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+        if not ok:
+            return None
+        return base64.b64encode(buf.tobytes()).decode("ascii")
+    except Exception:
+        return None
+
+
 def _compute_uniformity(lengths: List[float]) -> float:
     if not lengths:
         return 0.0
@@ -1564,6 +1626,13 @@ def run_pipeline_image(
         averageDetectionConfidence=avg_conf,
         processedFrames=1,
         calibration=calib,
+        annotatedImageBase64=_encode_annotated_preview(
+            frame=frame,
+            boxes=[d.bbox for d in detections],
+            total_count=shrimp_count,
+            label_text=str(species_info["predictedSpeciesLabel"]),
+            is_seed=(resolved_stage == "seed"),
+        ),
         auditSummary=audit_summary or None,
         inferenceConfig={
             "model": os.path.basename(resolved_model),
@@ -1711,6 +1780,8 @@ def run_pipeline_video(
     crossing_thumbs_y: Dict[int, Tuple[int, np.ndarray]] = {}
     best_seed_frame: Optional[np.ndarray] = None
     best_seed_count = -1
+    best_preview_frame: Optional[np.ndarray] = None
+    best_preview_boxes: List[List[float]] = []
     per_frame_snapshots: List[Tuple[int, List[Tuple[float, float, float, float, int, float, int]]]] = []
 
     locked_axis: Optional[str] = None if axis_mode == "auto" else axis_mode
@@ -1763,6 +1834,9 @@ def run_pipeline_video(
             tracked = tracker.update(det_dicts, raw_frame_idx=raw_frame_idx, frame=frame)
             if tracked:
                 per_frame_snapshots.append((raw_frame_idx, tracked))
+                if len(tracked) >= len(best_preview_boxes):
+                    best_preview_frame = frame.copy()
+                    best_preview_boxes = [[t[0], t[1], t[2], t[3]] for t in tracked]
                 if is_seed and audit_image_path and len(tracked) >= best_seed_count:
                     best_seed_count = len(tracked)
                     best_seed_frame = frame.copy()
@@ -2138,6 +2212,15 @@ def run_pipeline_video(
         processedFrames=processed_frames,
         beltRoiBounds=belt_roi_bounds,
         calibration=detect_aruco_scale(species_frame) if 'species_frame' in locals() and species_frame is not None else None,
+        annotatedImageBase64=_encode_annotated_preview(
+            frame=best_preview_frame if best_preview_frame is not None else first_frame,
+            boxes=best_preview_boxes,
+            total_count=shrimp_count,
+            label_text=str(species_info["predictedSpeciesLabel"]),
+            is_seed=is_seed,
+            line_axis=None if is_seed else locked_axis,
+            line_pos=None if is_seed else (line_x if locked_axis == "x" else line_y),
+        ),
         auditSummary=audit_summary,
         inferenceConfig={
             "model": os.path.basename(resolved_model),

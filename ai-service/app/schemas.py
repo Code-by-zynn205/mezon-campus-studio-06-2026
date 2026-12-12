@@ -35,6 +35,7 @@ class AnalyzeResult(BaseModel):
     processedFrames: int
     beltRoiBounds: Optional[List[int]] = None
     calibration: Optional[Dict[str, Any]] = None
+    annotatedImageBase64: Optional[str] = None
     auditSummary: Optional[Dict[str, Any]] = None
     inferenceConfig: Dict[str, Any]
     detections: List[ShrimpDetection]
