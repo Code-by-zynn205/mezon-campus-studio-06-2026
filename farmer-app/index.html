@@ -598,16 +598,20 @@
         </div>
 
         <div class="wallet-bar">
-          <select id="farmer-wallet-select" class="wallet-select">
-            <option value="farmer1">Farmer #1 · Bạc Liêu (0x7099)</option>
-            <option value="farmer2">Farmer #2 · Ninh Thuận PL (0x3c44)</option>
+          <button type="button" id="btn-connect-mm" class="btn btn-amber" style="padding:5px 10px; font-size:11px; flex-shrink:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="16" cy="12" r="1.5" fill="currentColor"/></svg>
+            <span id="mm-btn-label">Kết nối MetaMask</span>
+          </button>
+          <select id="farmer-wallet-select" class="wallet-select" title="Hoặc chọn ví Hardhat Demo">
+            <option value="farmer1">Demo #1 (0x7099)</option>
+            <option value="farmer2">Demo #2 (0x3c44)</option>
           </select>
           <div class="wallet-meta">
             <div id="session-code">SC-LIVE</div>
-            <div id="gps-text">Đang lấy GPS...</div>
+            <div id="gps-text">GPS...</div>
           </div>
         </div>
-        <div id="farmer-auth-status" class="hidden">Sẵn sàng ký đăng lô</div>
+        <div id="farmer-auth-status" style="font-size:10.5px; color:var(--text-muted); margin-top:4px; padding:0 2px;">Chưa kết nối MetaMask (đang dùng ví Demo Hardhat)</div>
       </header>
 
       <!-- Scrollable App Body -->

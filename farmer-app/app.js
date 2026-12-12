@@ -545,8 +545,129 @@ const HARDHAT_RPC = "http://127.0.0.1:8545";
 
 let farmerJwt = null;
 let activeFarmerKey = "farmer1";
+let mmConnectedAddress = null; // Real MetaMask address when connected
+
+function shortAddr(addr) {
+  if (!addr || addr.length < 10) return addr || "";
+  return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+}
+
+async function ensureHardhatNetworkOnMetaMask() {
+  if (!window.ethereum) return;
+  try {
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (chainId?.toLowerCase() !== "0x7a69") {
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: "0x7a69" }],
+        });
+      } catch (swErr) {
+        if (swErr?.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: "0x7a69",
+                chainName: "Hardhat Localhost (ShrimpChain)",
+                nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+                rpcUrls: [HARDHAT_RPC],
+              },
+            ],
+          });
+        }
+      }
+    }
+  } catch {
+    // User may cancel network switch; handled gracefully on sign
+  }
+}
+
+async function connectMetaMaskWallet() {
+  // On mobile phone browser without injected provider -> open MetaMask Mobile Deep Link
+  if (!window.ethereum) {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+      const dappUrl = `${window.location.host}${window.location.pathname}`;
+      window.location.href = `https://metamask.app.link/dapp/${dappUrl}`;
+      return;
+    }
+    showStatus("Không phát hiện tiện ích MetaMask trên trình duyệt này. Bạn có thể cài MetaMask hoặc dùng ví Demo Hardhat kế bên.", true);
+    return;
+  }
+
+  try {
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    if (!accounts || !accounts.length) throw new Error("Bạn chưa chọn tài khoản MetaMask.");
+    mmConnectedAddress = accounts[0];
+    farmerJwt = null;
+    await ensureHardhatNetworkOnMetaMask();
+
+    if ($("mm-btn-label")) $("mm-btn-label").textContent = shortAddr(mmConnectedAddress);
+    if ($("btn-connect-mm")) {
+      $("btn-connect-mm").classList.remove("btn-amber");
+      $("btn-connect-mm").classList.add("btn-ocean");
+    }
+    $("farmer-auth-status").textContent = `Đã kết nối MetaMask: ${shortAddr(mmConnectedAddress)} (Ký thật EIP-191 & On-chain)`;
+    showStatus(`Đã kết nối ví MetaMask thật (${shortAddr(mmConnectedAddress)}). Mọi thao tác đăng bán sẽ hiện popup ký trực tiếp trên MetaMask!`);
+  } catch (err) {
+    showStatus(`Kết nối MetaMask thất bại: ${err.message}`, true);
+  }
+}
+
+if ($("btn-connect-mm")) {
+  $("btn-connect-mm").onclick = connectMetaMaskWallet;
+}
+
+if (window.ethereum) {
+  window.ethereum.on?.("accountsChanged", (accounts) => {
+    if (accounts && accounts.length > 0) {
+      mmConnectedAddress = accounts[0];
+      farmerJwt = null;
+      if ($("mm-btn-label")) $("mm-btn-label").textContent = shortAddr(mmConnectedAddress);
+      $("farmer-auth-status").textContent = `Đã chuyển ví MetaMask: ${shortAddr(mmConnectedAddress)}`;
+    } else {
+      mmConnectedAddress = null;
+      farmerJwt = null;
+      if ($("mm-btn-label")) $("mm-btn-label").textContent = "Kết nối MetaMask";
+      $("farmer-auth-status").textContent = "Đã ngắt MetaMask (đang dùng ví Demo Hardhat)";
+    }
+  });
+}
 
 async function ensureFarmerLogin() {
+  // 1. Prefer real MetaMask wallet if connected
+  if (mmConnectedAddress && window.ethereum) {
+    if (farmerJwt && activeFarmerKey === mmConnectedAddress.toLowerCase()) return farmerJwt;
+    $("farmer-auth-status").textContent = "Mở MetaMask ký đăng nhập EIP-191...";
+
+    const nonceRes = await fetch(
+      `${BACKEND_API}/api/auth/nonce?address=${encodeURIComponent(mmConnectedAddress)}`,
+    );
+    const nonceJson = await nonceRes.json();
+    const challenge = nonceJson?.data?.message || nonceJson?.data?.nonce || nonceJson?.message;
+    if (!challenge) throw new Error("Không lấy được mã Nonce từ Backend.");
+
+    const provider = new window.ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    const signature = await signer.signMessage(challenge);
+
+    const verifyRes = await fetch(`${BACKEND_API}/api/auth/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address: mmConnectedAddress, signature }),
+    });
+    const verifyJson = await verifyRes.json();
+    const token = verifyJson?.data?.token || verifyJson?.token;
+    if (!token) throw new Error(verifyJson?.message || "Xác thực ví MetaMask thất bại.");
+
+    farmerJwt = token;
+    activeFarmerKey = mmConnectedAddress.toLowerCase();
+    $("farmer-auth-status").textContent = `Đã xác thực MetaMask: ${shortAddr(mmConnectedAddress)}`;
+    return token;
+  }
+
+  // 2. Fallback: Demo Hardhat Farmer Wallet
   const key = $("farmer-wallet-select")?.value || "farmer1";
   if (farmerJwt && activeFarmerKey === key) return farmerJwt;
   const wCfg = FARMER_WALLETS[key];
@@ -578,8 +699,14 @@ async function ensureFarmerLogin() {
 }
 
 $("farmer-wallet-select").onchange = () => {
+  mmConnectedAddress = null;
   farmerJwt = null;
-  $("farmer-auth-status").textContent = "Sẽ tự ký EIP-191 khi đăng bán";
+  if ($("mm-btn-label")) $("mm-btn-label").textContent = "Kết nối MetaMask";
+  if ($("btn-connect-mm")) {
+    $("btn-connect-mm").classList.remove("btn-ocean");
+    $("btn-connect-mm").classList.add("btn-amber");
+  }
+  $("farmer-auth-status").textContent = "Đang dùng ví Demo Hardhat (tự ký EIP-191 khi đăng bán)";
 };
 
 $("btn-open-publish").onclick = () => {
@@ -599,7 +726,7 @@ $("btn-open-publish").onclick = () => {
   $("pub-date").value = new Date().toISOString().slice(0, 10);
   $("pub-province").value = wCfg.province;
   $("pub-origin").value = wCfg.origin;
-  $("pub-desc").value = `Đăng trực tiếp từ ShrimpCounter Farmer App (${lastResult.sessionCode}). AI đếm: ${lastResult.shrimpCount || 0} con, phân hạng: ${lastResult.grade || "Đạt chuẩn"}, độ đồng đều: ${Number(lastResult.uniformityPercent || 0).toFixed(1)}%. GPS: ${lastResult.gpsCoords}.`;
+  $("pub-desc").value = `Đăng trực tiếp từ ShrimpChain Farmer App (${lastResult.sessionCode}). AI đếm: ${lastResult.shrimpCount || 0} con, phân hạng: ${lastResult.grade || "Đạt chuẩn"}, độ đồng đều: ${Number(lastResult.uniformityPercent || 0).toFixed(1)}%. GPS: ${lastResult.gpsCoords}.`;
 
   $("publish-card").classList.remove("hidden");
   $("publish-card").scrollIntoView({ behavior: "smooth" });
@@ -614,39 +741,46 @@ function showPublishStatus(html, isErr = false) {
 
 $("publish-form").onsubmit = async (e) => {
   e.preventDefault();
+  if (!capturedFile) {
+    showPublishStatus("Vui lòng chọn video hoặc chụp ảnh lô tôm trước khi đăng bán.", true);
+    return;
+  }
   const btn = $("btn-submit-publish");
   btn.disabled = true;
   try {
-    showPublishStatus("Bước 1/3: Đang xác thực ví Farmer (EIP-191)...");
+    showPublishStatus(
+      mmConnectedAddress
+        ? "Bước 1/3: Đang mở MetaMask xác thực ví Farmer (EIP-191)..."
+        : "Bước 1/3: Đang xác thực ví Farmer (EIP-191)...",
+    );
     const token = await ensureFarmerLogin();
 
-    showPublishStatus("Bước 2/3: Đang tạo lô tôm & đồng bộ lên Neon Cloud PostgreSQL...");
-    const payload = {
-      title: $("pub-title").value.trim(),
-      shrimp_type: $("pub-species").value.trim(),
-      shrimp_stage: currentStage,
-      quantity: Number($("pub-qty").value),
-      min_order_quantity: Number($("pub-moq").value || 0),
-      unit: $("pub-unit").value.trim(),
-      price: Number($("pub-price").value),
-      currency: "VND",
-      harvest_date: $("pub-date").value,
-      province: $("pub-province").value.trim(),
-      origin: $("pub-origin").value.trim(),
-      pond_code: $("batch-code")?.value?.trim() || "LOT-01",
-      export_certification: $("pub-cert").value,
-      description: $("pub-desc").value.trim(),
-      pricing_mode: "MARKET_PEGGED",
-      auto_assign_price: false,
-    };
+    showPublishStatus("Bước 2/3: Đang gửi hồ sơ lô tôm & tệp bằng chứng lên Sàn B2B (Neon DB)...");
+    const fd = new FormData();
+    fd.append("files", capturedFile);
+    fd.append("title", $("pub-title").value.trim());
+    fd.append("shrimp_type", $("pub-species").value.trim());
+    fd.append("shrimp_stage", currentStage);
+    fd.append("quantity", String(Number($("pub-qty").value)));
+    fd.append("min_order_quantity", String(Number($("pub-moq").value || 0)));
+    fd.append("unit", $("pub-unit").value.trim());
+    fd.append("price", String(Number($("pub-price").value)));
+    fd.append("currency", "VND");
+    fd.append("harvest_date", $("pub-date").value);
+    fd.append("province", $("pub-province").value.trim());
+    fd.append("origin", $("pub-origin").value.trim());
+    fd.append("pond_code", $("batch-code")?.value?.trim() || "LOT-01");
+    fd.append("export_certification", $("pub-cert").value);
+    fd.append("description", $("pub-desc").value.trim());
+    fd.append("pricing_mode", "MARKET_PEGGED");
+    fd.append("auto_assign_price", "false");
 
     const createRes = await fetch(`${BACKEND_API}/api/lots`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
+      body: fd,
     });
     const createJson = await createRes.json();
     if (!createRes.ok) {
@@ -655,37 +789,45 @@ $("publish-form").onsubmit = async (e) => {
     const createdLot = createJson?.data?.lot || createJson?.data?.result || createJson?.data || createJson;
     const lotId = createdLot?.id;
 
-    // Upload media + run backend AI/IPFS pipeline if capturedFile exists
-    if (lotId && capturedFile) {
-      showPublishStatus("Bước 3/3: Đang đẩy video/ảnh lên IPFS & ký Smart Contract createLot()...");
-      const fd = new FormData();
-      fd.append("file", capturedFile);
-      fd.append("shrimp_stage", currentStage);
-      fd.append("weight_kg", $("sample-weight").value || "1.0");
-      await fetch(`${BACKEND_API}/api/lots/${lotId}/upload-media`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd,
-      }).catch(() => {});
-    }
-
-    // Anchor on Hardhat Smart Contract immediately
+    // Step 3: Sign createLot() on Hardhat Smart Contract (via real MetaMask if connected, else Demo Wallet)
     let txHash = "";
+    const metadataCid = `QmFarmerAppLot${lotId}`;
     if (lotId && window.ethers) {
       try {
-        const wCfg = FARMER_WALLETS[activeFarmerKey];
-        const provider = new window.ethers.JsonRpcProvider(HARDHAT_RPC);
-        const signer = new window.ethers.Wallet(wCfg.privateKey, provider);
+        showPublishStatus(
+          mmConnectedAddress
+            ? "Bước 3/3: Vui lòng bấm Xác nhận trên popup MetaMask để ký Smart Contract createLot()..."
+            : "Bước 3/3: Đang ký Smart Contract createLot() lên Hardhat Localhost...",
+        );
+        let signer;
+        if (mmConnectedAddress && window.ethereum) {
+          await ensureHardhatNetworkOnMetaMask();
+          const provider = new window.ethers.BrowserProvider(window.ethereum);
+          signer = await provider.getSigner();
+        } else {
+          const wCfg = FARMER_WALLETS[activeFarmerKey] || FARMER_WALLETS.farmer1;
+          const provider = new window.ethers.JsonRpcProvider(HARDHAT_RPC);
+          signer = new window.ethers.Wallet(wCfg.privateKey, provider);
+        }
         const contract = new window.ethers.Contract(
           CONTRACT_ADDRESS,
           ["function createLot(uint256 _lotId, string calldata _metadataCid) external"],
           signer,
         );
-        const tx = await contract.createLot(BigInt(lotId), `QmFarmerAppLot${lotId}`);
+        const tx = await contract.createLot(BigInt(lotId), metadataCid);
         await tx.wait();
         txHash = tx.hash;
-      } catch {
-        // Ignore if already on-chain or Hardhat busy
+
+        await fetch(`${BACKEND_API}/api/lots/${lotId}/blockchain`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ tx_hash: txHash, metadata_cid: metadataCid }),
+        }).catch(() => {});
+      } catch (chainErr) {
+        console.warn("Smart contract createLot warning:", chainErr);
       }
     }
 
