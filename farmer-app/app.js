@@ -58,12 +58,22 @@ async function checkAiHealth() {
 }
 checkAiHealth();
 
-// Tab switching
-document.querySelectorAll(".nav-item").forEach((btn) => {
+// Tab switching (syncs both desktop sidebar & mobile bottom nav + topbar title)
+const TAB_TITLES = {
+  counter: "Kiểm đếm băng chuyền & Đăng lô mới",
+  history: "Lô đã kiểm định",
+  prices: "Bảng giá tôm thị trường 05:00 sáng",
+};
+
+document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const tab = btn.dataset.tab;
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
+    document.querySelectorAll(".nav-item[data-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    if ($("topbar-title") && TAB_TITLES[tab]) {
+      $("topbar-title").textContent = TAB_TITLES[tab];
+    }
     ["counter", "history", "prices"].forEach((t) => {
       $(`tab-${t}`).classList.toggle("hidden", t !== tab);
     });
@@ -112,6 +122,9 @@ function stopCamera() {
   $("btn-stop-record").classList.add("hidden");
   $("btn-snap-cam").classList.add("hidden");
   $("btn-open-cam").classList.remove("hidden");
+  if ($("preview-img").classList.contains("hidden")) {
+    $("camera-box")?.classList.remove("has-media");
+  }
 }
 
 function showStatus(msg, isErr = false) {
@@ -133,11 +146,12 @@ $("btn-open-cam").onclick = async () => {
     $("live-watermark").classList.remove("hidden");
     $("preview-img").classList.add("hidden");
     $("camera-placeholder").classList.add("hidden");
+    $("camera-box")?.classList.add("has-media");
     $("btn-open-cam").classList.add("hidden");
     syncCameraActionButtons();
     $("status-box").classList.add("hidden");
   } catch (err) {
-    showStatus("Không tìm thấy Camera trên thiết bị này. Bạn có thể dùng nút 'Chọn file mẫu (Demo)' để kiểm thử AI.", true);
+    showStatus("Không tìm thấy Camera trên thiết bị này. Bạn có thể bấm 'Chọn Video / Ảnh từ máy' để kiểm định.", true);
   }
 };
 
@@ -229,6 +243,7 @@ $("btn-snap-cam").onclick = () => {
     $("preview-img").src = URL.createObjectURL(blob);
     $("preview-img").classList.remove("hidden");
     $("camera-placeholder").classList.add("hidden");
+    $("camera-box")?.classList.add("has-media");
     $("capture-source-badge").textContent = "LIVE CAMERA GPS";
     $("capture-source-badge").className = "tag tag-live";
     $("capture-source-badge").classList.remove("hidden");
@@ -249,9 +264,11 @@ $("file-input").onchange = (e) => {
   if (file.type.startsWith("image/")) {
     $("preview-img").src = URL.createObjectURL(file);
     $("preview-img").classList.remove("hidden");
+    $("camera-box")?.classList.add("has-media");
   } else {
     $("preview-img").classList.add("hidden");
-    $("camera-placeholder").innerHTML = `<div class="viewport-empty">Video đã nạp: <strong>${file.name}</strong></div>`;
+    $("camera-box")?.classList.remove("has-media");
+    $("camera-placeholder").innerHTML = `<div class="viewport-empty">Video đã nạp: <strong>${file.name}</strong><br/>Bấm nút <strong>Bắt đầu kiểm đếm &amp; định giá lô tôm</strong> bên dưới để chạy AI.</div>`;
     $("camera-placeholder").classList.remove("hidden");
   }
   $("capture-source-badge").textContent = "FILE TẢI LÊN";
@@ -325,8 +342,9 @@ $("btn-analyze").onclick = async () => {
       $("res-img-wrap").classList.add("hidden");
     }
 
+    $("result-placeholder")?.classList.add("hidden");
     $("result-card").classList.remove("hidden");
-    showStatus("Hoàn tất kiểm đếm AI! Bạn có thể lưu vào Nhật ký Ao hoặc xuất chứng thư JSON.");
+    showStatus("Hoàn tất kiểm đếm và định giá. Bạn có thể bấm 'Đăng bán lô này lên Sàn B2B' hoặc lưu lịch sử.");
   } catch (err) {
     showStatus(`Lỗi gọi AI Service (:8000): ${err.message}. Hãy đảm bảo uvicorn main:app đang chạy ở cổng 8000.`, true);
   } finally {
