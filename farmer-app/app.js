@@ -127,7 +127,9 @@ function stopCamera() {
   $("btn-stop-record").classList.add("hidden");
   $("btn-snap-cam").classList.add("hidden");
   $("btn-open-cam").classList.remove("hidden");
-  if ($("preview-img").classList.contains("hidden")) {
+  const hasImg = !$("preview-img").classList.contains("hidden");
+  const hasVid = $("preview-video") && !$("preview-video").classList.contains("hidden");
+  if (!hasImg && !hasVid) {
     $("camera-box")?.classList.remove("has-media");
   }
 }
@@ -150,6 +152,7 @@ $("btn-open-cam").onclick = async () => {
     $("live-video").classList.remove("hidden");
     $("live-watermark").classList.remove("hidden");
     $("preview-img").classList.add("hidden");
+    $("preview-video")?.classList.add("hidden");
     $("camera-placeholder").classList.add("hidden");
     $("camera-box")?.classList.add("has-media");
     $("btn-open-cam").classList.add("hidden");
@@ -267,14 +270,21 @@ $("file-input").onchange = (e) => {
   captureMode = "DEMO_FILE";
   $("camera-placeholder").classList.add("hidden");
   if (file.type.startsWith("image/")) {
+    $("preview-video")?.classList.add("hidden");
     $("preview-img").src = URL.createObjectURL(file);
     $("preview-img").classList.remove("hidden");
     $("camera-box")?.classList.add("has-media");
   } else {
     $("preview-img").classList.add("hidden");
-    $("camera-box")?.classList.remove("has-media");
-    $("camera-placeholder").innerHTML = `<div class="viewport-empty">Video đã nạp: <strong>${file.name}</strong><br/>Bấm nút <strong>Bắt đầu kiểm đếm &amp; định giá lô tôm</strong> bên dưới để chạy AI.</div>`;
-    $("camera-placeholder").classList.remove("hidden");
+    if ($("preview-video")) {
+      $("preview-video").src = URL.createObjectURL(file);
+      $("preview-video").classList.remove("hidden");
+      $("camera-box")?.classList.add("has-media");
+    } else {
+      $("camera-box")?.classList.remove("has-media");
+      $("camera-placeholder").innerHTML = `<div class="viewport-empty">Video đã nạp: <strong>${file.name}</strong></div>`;
+      $("camera-placeholder").classList.remove("hidden");
+    }
   }
   $("capture-source-badge").textContent = "FILE TẢI LÊN";
   $("capture-source-badge").className = "tag tag-demo";
@@ -295,7 +305,7 @@ $("btn-analyze").onclick = async () => {
     fd.append("shrimp_stage", currentStage);
     fd.append("weight_kg", $("sample-weight").value || "1.0");
 
-    const resp = await fetch(`${AI_API}/analyze`, { method: "POST", body: fd });
+    const resp = await fetch(`${AI_API}/api/analyze`, { method: "POST", body: fd });
     const data = await resp.json();
     if (!resp.ok) {
       throw new Error(data?.detail || "AI Service trả về lỗi.");
@@ -311,7 +321,7 @@ $("btn-analyze").onclick = async () => {
     };
 
     $("res-species").textContent =
-      data.predictedSpeciesVi || data.predicted_species || data.shrimpSpecies || (currentStage === "seed" ? "Tôm Giống (Post-Larvae)" : "Tôm Thẻ Chân Trắng");
+      data.predictedSpeciesLabel || data.predictedSpecies || (currentStage === "seed" ? "Tôm Giống (Post-Larvae)" : "Tôm Thẻ Chân Trắng");
     $("res-count").textContent = `${Number(data.shrimpCount || 0).toLocaleString("vi-VN")} con`;
     $("res-size").textContent =
       currentStage === "seed"
