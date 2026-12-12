@@ -2,734 +2,842 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a4d68" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#027bb8" />
   <link rel="manifest" href="/manifest.json" />
-  <title>ShrimpChain Seller — Trạm Kiểm Định &amp; Đăng Lô Hộ Nuôi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <title>ShrimpChain Farmer App — Ứng Dụng Hộ Nuôi</title>
   <style>
     :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --sidebar-bg: #ffffff;
-      --ink: #111827;
-      --ink-2: #4b5563;
-      --ink-3: #6b7280;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --brand: #0a5c7a;
-      --brand-hover: #084860;
-      --brand-soft: #eff8fb;
-      --brand-border: #bae0ec;
-      --green: #047857;
-      --green-bg: #ecfdf5;
-      --green-border: #a7f3d0;
-      --amber: #b45309;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      /* Exact ShrimpChain Web Ocean Palette */
+      --ocean-50: #eefaff;
+      --ocean-100: #d9f3ff;
+      --ocean-200: #b3e7fe;
+      --ocean-300: #75d5fc;
+      --ocean-500: #0a9ce0;
+      --ocean-600: #027bb8;
+      --ocean-700: #045f91;
+      --abyss-900: #04223a;
+
+      --surface-card: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(165, 232, 253, 0.78);
+      --border-strong: #93d9fa;
+
+      --text-primary: #062136;
+      --text-secondary: #284b66;
+      --text-muted: #587994;
+
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-deep: #ea580c;
       --amber-bg: #fffbeb;
       --amber-border: #fde68a;
-      --red: #be123c;
-      --red-bg: #fff1f2;
-      --red-border: #fecdd3;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+
+      --shadow-card:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+        0 10px 26px -8px rgba(3, 82, 132, 0.14),
+        0 2px 6px -1px rgba(6, 40, 70, 0.05);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Desktop Backdrop: Soft ShrimpChain Ocean Lagoon */
     body {
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-    }
-
-    /* Full-width Merchant App Layout (like KiotViet / Shopee Seller / Farmext) */
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    /* Left Sidebar (Desktop) */
-    .sidebar {
-      width: 248px;
-      flex-shrink: 0;
-      background: var(--sidebar-bg);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-
-    .sidebar-brand {
-      padding: 18px 18px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-box {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--brand);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(117, 213, 252, 0.45), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(45, 212, 191, 0.28), transparent 44%),
+        linear-gradient(160deg, #eefaff 0%, #d6f1fd 52%, #bfe8fc 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      letter-spacing: -0.02em;
+      padding: 16px;
+      overflow: hidden;
     }
-    .brand-name { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-    .brand-role { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
 
-    .sidebar-nav {
-      padding: 12px 10px;
+    /* Realistic Mobile Phone Device Frame (Desktop Demo) */
+    .phone-frame {
+      width: 414px;
+      max-width: 100%;
+      height: min(860px, calc(100vh - 32px));
+      background: #0b1b29;
+      border-radius: 44px;
+      padding: 10px;
+      box-shadow:
+        0 32px 70px -16px rgba(2, 34, 58, 0.38),
+        0 12px 24px -8px rgba(2, 123, 184, 0.22),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Inner Phone Screen with exact ShrimpChain Web Ocean Background */
+    .app-screen {
       flex: 1;
+      border-radius: 34px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 3px;
-    }
-    .nav-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-3);
-      padding: 8px 10px 4px;
-    }
-    .nav-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 11px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-2);
-      cursor: pointer;
-      text-align: left;
-      text-decoration: none;
-      transition: background 0.12s, color 0.12s;
-    }
-    .nav-item:hover { background: var(--surface-subtle); color: var(--ink); }
-    .nav-item.active {
-      background: var(--brand-soft);
-      color: var(--brand);
-      font-weight: 600;
-    }
-    .nav-item svg { flex-shrink: 0; opacity: 0.85; }
-
-    .sidebar-footer {
-      padding: 12px 14px;
-      border-top: 1px solid var(--border);
-      background: var(--surface-subtle);
-    }
-    .wallet-label { font-size: 10.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 5px; display: block; }
-    .wallet-select {
-      width: 100%;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      background: #fff;
-      outline: none;
-    }
-    .sidebar-meta {
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--ink-3);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 6%, rgba(103, 232, 249, 0.32), transparent 38%),
+        radial-gradient(circle at 10% 78%, rgba(45, 212, 191, 0.18), transparent 42%),
+        linear-gradient(180deg, #e8f8ff 0%, #d6f1fd 48%, #e6f7ff 100%);
     }
 
-    /* Main Workspace */
-    .workspace {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .topbar {
-      height: 58px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+    /* Mobile Status Bar (Top of App) */
+    .status-bar {
+      height: 34px;
+      padding: 0 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      position: relative;
     }
-    .topbar-left { display: flex; align-items: center; gap: 14px; }
-    .page-heading { font-size: 15.5px; font-weight: 700; color: var(--ink); }
-    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .dynamic-island {
+      width: 86px;
+      height: 20px;
+      background: #0b1b29;
+      border-radius: 999px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 7px;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    /* App Header (Matches ShrimpChain Web Navbar) */
+    .app-header {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px 12px;
+      flex-shrink: 0;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0a9ce0 0%, #027bb8 60%, #045f91 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(2, 123, 184, 0.32);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .brand-title span {
+      color: var(--ocean-600);
+      font-style: italic;
+    }
+    .brand-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
     .conn-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-2);
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 6px rgba(2, 123, 184, 0.08);
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-    .dot.offline { background: #e11d48; }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+    .dot.offline { background: var(--red); }
 
-    .content-wrap {
-      padding: 22px 24px 40px;
-      max-width: 1180px;
-      width: 100%;
-    }
-
-    /* Two-column workbench for Counter tab */
-    .workbench {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .panel-head {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
+    /* Farmer Account Pill Bar */
+    .wallet-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      background: rgba(238, 250, 255, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 6px 10px;
     }
-    .panel-title { font-size: 14px; font-weight: 700; color: var(--ink); }
-    .panel-body { padding: 18px; }
+    .wallet-select {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+      cursor: pointer;
+    }
+    .wallet-meta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      text-align: right;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
 
-    /* Mode Tabs inside Panel */
-    .mode-tabs {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+    /* Scrollable App Content */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .app-scroll::-webkit-scrollbar { width: 4px; }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(2, 123, 184, 0.25);
+      border-radius: 99px;
+    }
+
+    /* Sea-Glass Card (Matches Web) */
+    .card {
+      background: var(--surface-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Segmented Pill Toggle (Web-style) */
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(217, 243, 255, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
       padding: 3px;
-      margin-bottom: 14px;
+      gap: 3px;
+      margin-bottom: 12px;
     }
     .seg-item {
       border: none;
       background: transparent;
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 12px;
       font-weight: 600;
-      color: var(--ink-2);
+      color: var(--text-secondary);
       cursor: pointer;
+      transition: 0.16s;
     }
     .seg-item.active {
       background: #fff;
-      color: var(--brand);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      color: var(--ocean-600);
+      box-shadow: 0 2px 8px rgba(2, 123, 184, 0.16);
     }
 
-    /* Clean Light Dropzone / Camera Stage */
+    /* Light Ocean Dropzone / Camera Stage */
     .stage-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #f8fafc;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 8px;
+      aspect-ratio: 4 / 3;
+      background: rgba(238, 250, 255, 0.78);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .stage-box.has-media {
       border-style: solid;
-      border-color: var(--border);
-      background: #111827;
+      border-color: var(--ocean-300);
+      background: #041d30;
     }
     .stage-box video, .stage-box img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
     }
     .viewport-empty {
       text-align: center;
-      color: var(--ink-3);
-      padding: 24px;
-      max-width: 360px;
-      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 18px;
+      font-size: 12px;
       line-height: 1.5;
     }
-    .viewport-empty strong { color: var(--ink); font-weight: 600; }
-    .viewport-empty svg { margin: 0 auto 10px; display: block; color: #9ca3af; }
-
+    .viewport-empty svg {
+      margin: 0 auto 8px;
+      display: block;
+      color: var(--ocean-600);
+    }
     .watermark-bar {
       position: absolute;
       bottom: 8px;
       left: 8px;
       right: 8px;
-      background: rgba(17, 24, 39, 0.82);
-      color: #f9fafb;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
+      background: rgba(4, 34, 58, 0.82);
+      color: #e0f2fe;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
       display: flex;
       justify-content: space-between;
     }
 
-    /* Controls & Buttons */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
+    /* Buttons (Matches ShrimpChain Web Pill CTAs) */
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 11px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 7px;
-      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
-      transition: 0.12s;
+      transition: 0.15s;
     }
-    .btn-primary { background: var(--brand); color: #fff; }
-    .btn-primary:hover { background: var(--brand-hover); }
-    .btn-dark { background: #111827; color: #fff; }
-    .btn-dark:hover { background: #1f2937; }
-    .btn-danger { background: var(--red); color: #fff; }
-    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border-strong); }
-    .btn-outline:hover { background: var(--surface-subtle); }
+    .btn-ocean {
+      background: linear-gradient(135deg, #0a9ce0 0%, #027bb8 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(2, 123, 184, 0.42);
+    }
+    .btn-ocean:hover { filter: brightness(1.04); }
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(217, 119, 6, 0.42);
+    }
+    .btn-amber:hover { filter: brightness(1.04); }
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-soft {
+      background: #fff;
+      color: var(--ocean-700);
+      border-color: var(--border-subtle);
+      box-shadow: 0 2px 6px rgba(2, 123, 184, 0.08);
+    }
+    .btn-soft:hover { background: var(--ocean-50); }
     .btn-full { width: 100%; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
 
-    .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    /* Form Fields */
+    .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
     .field-input {
       width: 100%;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
       padding: 8px 10px;
-      font-size: 13px;
-      color: var(--ink);
-      background: #fff;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.92);
       outline: none;
     }
-    .field-input:focus { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(10, 92, 122, 0.12); }
+    .field-input:focus {
+      border-color: var(--ocean-500);
+      box-shadow: 0 0 0 3px rgba(10, 156, 224, 0.15);
+    }
 
-    /* Receipt-style Spec List (Right Column) */
-    .spec-list { border-top: 1px solid var(--border); }
+    /* Receipt-style Inspection Metrics */
+    .spec-list { border-top: 1px solid rgba(165, 232, 253, 0.55); }
     .spec-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #f3f4f6;
-      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(165, 232, 253, 0.42);
+      font-size: 12.5px;
+      gap: 8px;
     }
-    .spec-k { color: var(--ink-3); }
-    .spec-v { font-weight: 600; color: var(--ink); text-align: right; }
-    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .spec-k { color: var(--text-muted); }
+    .spec-v { font-weight: 700; color: var(--text-primary); text-align: right; }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
+    /* Pills / Tags */
     .tag {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
       border: 1px solid transparent;
     }
-    .tag-live { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .tag-live { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
     .tag-demo { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
-    .tag-neutral { background: var(--surface-subtle); color: var(--ink-2); border-color: var(--border); }
+    .tag-ocean { background: var(--ocean-50); color: var(--ocean-700); border-color: var(--border-subtle); }
 
     .notice {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 7px;
-      font-size: 12.5px;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-size: 11.5px;
       line-height: 1.45;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--ink-2);
+      border: 1px solid var(--border-subtle);
+      background: rgba(238, 250, 255, 0.9);
+      color: var(--ocean-700);
     }
-    .notice-info { background: var(--brand-soft); border-color: var(--brand-border); color: var(--brand); }
+    .notice-info { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
     .notice-err { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
 
-    /* Data Table for Prices & History */
+    /* Quick Utility Strip */
+    .util-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(165, 232, 253, 0.5);
+    }
+    .util-link {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ocean-600);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .util-link:hover { text-decoration: underline; }
+
+    /* List Rows (History & Prices) */
     .list-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid #f3f4f6;
-      gap: 12px;
-      font-size: 13px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(165, 232, 253, 0.45);
+      gap: 10px;
+      font-size: 12.5px;
     }
     .list-row:last-child { border-bottom: none; }
-    .meta-mono { font-family: ui-monospace, monospace; font-size: 11px; color: var(--ink-3); }
+    .meta-mono { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+    /* Native App Bottom Tab Bar */
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 10px 10px;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 4px;
+      border-radius: 14px;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-item.active {
+      color: var(--ocean-600);
+      background: var(--ocean-50);
+    }
 
     .hidden { display: none !important; }
 
-    /* Mobile Responsive */
-    .mobile-nav { display: none; }
-    @media (max-width: 900px) {
-      .sidebar { display: none; }
-      .workbench { grid-template-columns: 1fr; }
-      .content-wrap { padding: 14px 14px 76px; }
-      .topbar { padding: 0 14px; }
-      .mobile-nav {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: #fff;
-        border-top: 1px solid var(--border);
-        padding: 6px 8px;
-        z-index: 30;
+    /* True Mobile Device: Drop outer bezel, fill 100% viewport */
+    @media (max-width: 520px) {
+      body { padding: 0; }
+      .phone-frame {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
       }
-      .mobile-nav .nav-item { flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; padding: 5px; }
+      .app-screen { border-radius: 0; }
+      .status-bar { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="layout">
-    <!-- Left Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div class="logo-box">SC</div>
-        <div>
-          <div class="brand-name">ShrimpChain Seller</div>
-          <div class="brand-role">Ứng dụng Hộ nuôi &amp; Trại giống</div>
+  <div class="phone-frame">
+    <div class="app-screen">
+      <!-- Phone Status Bar (visible on desktop demo frame) -->
+      <div class="status-bar">
+        <span id="phone-clock">09:41</span>
+        <div class="dynamic-island"></div>
+        <div class="status-icons">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-4H2v4zm5 0h3v-8H7v8zm5 0h3V8h-3v12zm5 0h3V4h-3v16z"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          <svg width="18" height="12" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="18" height="10" rx="2"/><rect x="3.5" y="4.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21 5v4" stroke-linecap="round"/></svg>
         </div>
       </div>
 
-      <nav class="sidebar-nav">
-        <div class="nav-label">Nghiệp vụ trại</div>
-        <button type="button" class="nav-item active" data-tab="counter">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Kiểm đếm &amp; Đăng lô
-        </button>
-        <button type="button" class="nav-item" data-tab="history">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Lô đã kiểm định
-        </button>
-        <button type="button" class="nav-item" data-tab="prices">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          Giá tôm hôm nay
-        </button>
-
-        <div class="nav-label" style="margin-top:10px;">Tiện ích</div>
-        <a href="/aruco_5cm_marker.png" download="ShrimpChain_ArUco_5x5cm.png" class="nav-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          Tải thẻ chuẩn ArUco 5cm
-        </a>
-        <a href="http://localhost:5173/sell/manage" target="_blank" class="nav-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Quản lý đơn trên Web B2B
-        </a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <label class="wallet-label" for="farmer-wallet-select">Tài khoản Hộ nuôi</label>
-        <select id="farmer-wallet-select" class="wallet-select">
-          <option value="farmer1">Farmer #1 · Bạc Liêu (0x7099)</option>
-          <option value="farmer2">Farmer #2 · Ninh Thuận PL (0x3c44)</option>
-        </select>
-        <div class="sidebar-meta">
-          <span id="farmer-auth-status">Sẵn sàng ký đăng lô</span>
-          <span id="session-code">SC-LIVE</span>
-          <span id="gps-text">Đang lấy tọa độ...</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Area -->
-    <div class="workspace">
-      <header class="topbar">
-        <div class="topbar-left">
-          <h1 class="page-heading" id="topbar-title">Kiểm đếm băng chuyền &amp; Đăng lô mới</h1>
-        </div>
-        <div class="topbar-right">
+      <!-- App Top Header (ShrimpChain Ocean Brand) -->
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand-row">
+            <div class="brand-logo" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 12h.01"/><path d="M13 22c.5-.5 1.12-1 2.5-1-1.38 0-2-.5-2.5-1"/><path d="M14 2a3.28 3.28 0 0 1-3.227 1.798l-6.17-.561A2.387 2.387 0 1 0 4.387 8H15.5a1 1 0 0 1 0 13 1 1 0 0 0 0-5H12a7 7 0 0 1-7-7V8"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">Shrimp<span>Chain</span></div>
+              <div class="brand-sub" id="topbar-title">App Hộ Nuôi &amp; Trại Giống</div>
+            </div>
+          </div>
           <span class="conn-pill">
             <span class="dot" id="ai-dot"></span>
-            <span id="ai-health-pill">Máy chủ AI</span>
+            <span id="ai-health-pill">AI Online</span>
           </span>
         </div>
+
+        <div class="wallet-bar">
+          <select id="farmer-wallet-select" class="wallet-select">
+            <option value="farmer1">Farmer #1 · Bạc Liêu (0x7099)</option>
+            <option value="farmer2">Farmer #2 · Ninh Thuận PL (0x3c44)</option>
+          </select>
+          <div class="wallet-meta">
+            <div id="session-code">SC-LIVE</div>
+            <div id="gps-text">Đang lấy GPS...</div>
+          </div>
+        </div>
+        <div id="farmer-auth-status" class="hidden">Sẵn sàng ký đăng lô</div>
       </header>
 
-      <main class="content-wrap">
-        <!-- TAB 1: WORKBENCH -->
-        <section id="tab-counter">
-          <div class="workbench">
-            <!-- LEFT COLUMN: MEDIA & CONTROLS -->
-            <div class="panel">
-              <div class="panel-head">
-                <span class="panel-title">Đầu vào hình ảnh / video băng chuyền</span>
-                <span id="capture-source-badge" class="tag tag-neutral hidden">Chưa chọn mẫu</span>
+      <!-- Scrollable App Body -->
+      <main class="app-scroll">
+        <!-- TAB 1: COUNTER & PUBLISH -->
+        <section id="tab-counter" style="display:flex; flex-direction:column; gap:13px;">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Kiểm đếm &amp; Định giá lô tôm</span>
+              <span id="capture-source-badge" class="tag tag-ocean hidden">Chưa nạp</span>
+            </div>
+
+            <div class="seg-control">
+              <button type="button" class="seg-item active" id="stage-commercial">Tôm thương phẩm</button>
+              <button type="button" class="seg-item" id="stage-seed">Tôm giống (PL)</button>
+            </div>
+
+            <div class="stage-box" id="camera-box">
+              <video id="live-video" autoplay playsinline muted class="hidden"></video>
+              <img id="preview-img" class="hidden" alt="Mẫu kiểm định" />
+              <div id="camera-placeholder" class="viewport-empty">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                </svg>
+                Chạm <strong>Mở Camera</strong> quay băng chuyền hoặc <strong>Chọn Video / Ảnh</strong> từ điện thoại để đếm tôm &amp; định giá.
               </div>
-              <div class="panel-body">
-                <div class="mode-tabs">
-                  <button type="button" class="seg-item active" id="stage-commercial">Tôm thương phẩm</button>
-                  <button type="button" class="seg-item" id="stage-seed">Tôm giống (PL)</button>
-                </div>
+              <div class="watermark-bar hidden" id="live-watermark">
+                <span id="wm-left">SC-LIVE</span>
+                <span id="wm-right">--:--:--</span>
+              </div>
+            </div>
+            <canvas id="capture-canvas" class="hidden"></canvas>
 
-                <div class="stage-box" id="camera-box">
-                  <video id="live-video" autoplay playsinline muted class="hidden"></video>
-                  <img id="preview-img" class="hidden" alt="Mẫu kiểm định" />
-                  <div id="camera-placeholder" class="viewport-empty">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-                    </svg>
-                    <strong>Tải video băng chuyền / ảnh khay giống</strong> hoặc mở trực tiếp camera cố định tại xưởng để bắt đầu đếm và phân cỡ.
-                  </div>
-                  <div class="watermark-bar hidden" id="live-watermark">
-                    <span id="wm-left">SC-LIVE</span>
-                    <span id="wm-right">--:--:--</span>
-                  </div>
-                </div>
-                <canvas id="capture-canvas" class="hidden"></canvas>
+            <div class="btn-grid-2">
+              <button type="button" class="btn btn-ocean" id="btn-open-cam">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                Mở Camera
+              </button>
+              <label class="btn btn-soft" style="margin:0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Tải Video / Ảnh
+                <input type="file" id="file-input" accept="image/*,video/*" class="hidden" />
+              </label>
+            </div>
 
-                <div class="toolbar">
-                  <label class="btn btn-outline" id="btn-upload-wrap" style="margin:0;">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    Chọn Video / Ảnh từ máy
-                    <input type="file" id="file-input" accept="image/*,video/*" class="hidden" />
-                  </label>
-                  <button type="button" class="btn btn-outline" id="btn-open-cam">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                    Mở Camera trực tiếp
-                  </button>
-                  <button type="button" class="btn btn-primary hidden" id="btn-record-cam">Bắt đầu quay băng chuyền</button>
-                  <button type="button" class="btn btn-danger hidden" id="btn-stop-record">Dừng &amp; lưu video</button>
-                  <button type="button" class="btn btn-primary hidden" id="btn-snap-cam">Chụp khay giống</button>
-                </div>
+            <button type="button" class="btn btn-ocean btn-full hidden" id="btn-record-cam" style="margin-bottom:8px;">Bắt đầu quay băng chuyền</button>
+            <button type="button" class="btn btn-danger btn-full hidden" id="btn-stop-record" style="margin-bottom:8px;">Dừng &amp; Chốt Video</button>
+            <button type="button" class="btn btn-ocean btn-full hidden" id="btn-snap-cam" style="margin-bottom:8px;">Chụp khay giống (PL)</button>
 
-                <div class="field-row-2" style="margin-bottom: 14px;">
-                  <div>
-                    <label class="field-label">Mã đợt thu hoạch</label>
-                    <input type="text" value="LOT-THUHOACH-01" id="batch-code" class="field-input" />
-                  </div>
-                  <div>
-                    <label class="field-label">Khối lượng mẫu cân (kg)</label>
-                    <input type="number" step="0.1" min="0.1" value="1.0" id="sample-weight" class="field-input num" />
-                  </div>
-                </div>
-
-                <button type="button" class="btn btn-primary btn-full" id="btn-analyze" disabled>
-                  Bắt đầu kiểm đếm &amp; định giá lô tôm
-                </button>
-
-                <div id="status-box" class="notice hidden"></div>
+            <div class="field-row-2" style="margin-bottom:11px;">
+              <div>
+                <label class="field-label">Mã đợt thu hoạch</label>
+                <input type="text" value="LOT-THUHOACH-01" id="batch-code" class="field-input" />
+              </div>
+              <div>
+                <label class="field-label">Mẫu cân (kg)</label>
+                <input type="number" step="0.1" min="0.1" value="1.0" id="sample-weight" class="field-input num" />
               </div>
             </div>
 
-            <!-- RIGHT COLUMN: INSPECTION RECEIPT & PUBLISH FORM -->
-            <div style="display:flex; flex-direction:column; gap:16px;">
-              <!-- Empty state before running AI -->
-              <div class="panel" id="result-placeholder">
-                <div class="panel-head">
-                  <span class="panel-title">Phiếu kết quả kiểm định</span>
-                  <span class="tag tag-neutral">Chờ phân tích</span>
-                </div>
-                <div class="panel-body" style="color:var(--ink-3); font-size:13px; line-height:1.6;">
-                  Sau khi chạy kiểm đếm ở khung bên trái, hệ thống sẽ trả về đầy đủ:
-                  <ul style="margin:8px 0 0 18px; display:flex; flex-direction:column; gap:4px;">
-                    <li>Chủng loại tôm nhận diện (8 loài phổ biến tại Việt Nam)</li>
-                    <li>Tổng số cá thể đếm được &amp; cỡ tôm (con/kg hoặc mm)</li>
-                    <li>Độ đồng đều kích thước và cảnh báo lẫn cỡ (Tôm xô)</li>
-                    <li>Đơn giá tham chiếu theo bảng giá thị trường 05:00 sáng</li>
-                  </ul>
-                </div>
+            <button type="button" class="btn btn-ocean btn-full" id="btn-analyze" disabled>
+              Phân tích 3 AI (Loài · Số lượng · Giá)
+            </button>
+
+            <div id="status-box" class="notice hidden"></div>
+
+            <div class="util-strip">
+              <a href="/aruco_5cm_marker.png" download="ShrimpChain_ArUco_5x5cm.png" class="util-link">
+                Tải thẻ ArUco 5x5cm
+              </a>
+              <a href="http://localhost:5173/sell/manage" target="_blank" class="util-link">
+                Mở Web B2B &rarr;
+              </a>
+            </div>
+          </div>
+
+          <!-- Hidden placeholder ID for JS compatibility -->
+          <div id="result-placeholder" class="hidden"></div>
+
+          <!-- AI Result Card -->
+          <div class="card hidden" id="result-card">
+            <div class="card-head">
+              <span class="card-title">Phiếu kết quả kiểm định</span>
+              <span id="result-auth-badge" class="tag tag-live">LIVE GPS</span>
+            </div>
+
+            <div class="spec-list">
+              <div class="spec-row">
+                <span class="spec-k">Loài tôm nhận diện</span>
+                <span class="spec-v" id="res-species">—</span>
               </div>
-
-              <!-- Actual Result Card -->
-              <div class="panel hidden" id="result-card">
-                <div class="panel-head">
-                  <span class="panel-title">Phiếu kết quả kiểm định</span>
-                  <span id="result-auth-badge" class="tag tag-live">LIVE GPS</span>
-                </div>
-                <div class="panel-body">
-                  <div class="spec-list">
-                    <div class="spec-row">
-                      <span class="spec-k">Loài tôm nhận diện</span>
-                      <span class="spec-v" id="res-species">—</span>
-                    </div>
-                    <div class="spec-row">
-                      <span class="spec-k">Số lượng đếm được</span>
-                      <span class="spec-v num" id="res-count">—</span>
-                    </div>
-                    <div class="spec-row">
-                      <span class="spec-k">Kích cỡ trung bình</span>
-                      <span class="spec-v num" id="res-size">—</span>
-                    </div>
-                    <div class="spec-row">
-                      <span class="spec-k">Giá tham chiếu 05:00</span>
-                      <span class="spec-v num" id="res-price" style="color:var(--green);">—</span>
-                    </div>
-                  </div>
-
-                  <div id="res-grade-banner" class="notice notice-info"></div>
-                  <div id="res-calib-banner" class="notice hidden" style="font-size:12px;"></div>
-
-                  <div id="res-img-wrap" class="hidden" style="margin-top: 12px;">
-                    <div class="field-label">Ảnh đối chiếu kết quả</div>
-                    <img id="res-annotated-img" style="width:100%; border-radius:8px; border:1px solid var(--border);" alt="Kết quả kiểm định" />
-                  </div>
-
-                  <button type="button" class="btn btn-dark btn-full" id="btn-open-publish" style="margin-top:14px;">
-                    Đăng bán lô này lên Sàn B2B
-                  </button>
-
-                  <div class="field-row-2" style="margin-top: 8px;">
-                    <button type="button" class="btn btn-outline" id="btn-save-log">Lưu lịch sử</button>
-                    <button type="button" class="btn btn-outline" id="btn-export-json">Tải file JSON</button>
-                  </div>
-                </div>
+              <div class="spec-row">
+                <span class="spec-k">Số lượng đếm được</span>
+                <span class="spec-v num" id="res-count">—</span>
               </div>
-
-              <!-- Publish Form -->
-              <div class="panel hidden" id="publish-card">
-                <div class="panel-head">
-                  <span class="panel-title">Thông tin đăng bán lên Sàn B2B</span>
-                  <span class="tag tag-neutral">Tự điền từ kết quả đếm</span>
-                </div>
-                <div class="panel-body">
-                  <form id="publish-form" style="display:flex; flex-direction:column; gap:11px;">
-                    <div>
-                      <label class="field-label">Tên lô hàng niêm yết *</label>
-                      <input type="text" id="pub-title" class="field-input" required />
-                    </div>
-                    <div class="field-row-2">
-                      <div>
-                        <label class="field-label">Loài tôm *</label>
-                        <input type="text" id="pub-species" class="field-input" required />
-                      </div>
-                      <div>
-                        <label class="field-label">Chứng nhận vùng nuôi</label>
-                        <select id="pub-cert" class="field-input">
-                          <option value="VietGAP">VietGAP</option>
-                          <option value="ASC">ASC</option>
-                          <option value="BAP">BAP</option>
-                          <option value="GlobalG.A.P">GlobalG.A.P</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="field-row-3">
-                      <div>
-                        <label class="field-label">Sản lượng *</label>
-                        <input type="number" step="0.1" min="1" id="pub-qty" class="field-input num" value="500" required />
-                      </div>
-                      <div>
-                        <label class="field-label">MOQ tối thiểu</label>
-                        <input type="number" step="0.1" min="0" id="pub-moq" class="field-input num" value="100" />
-                      </div>
-                      <div>
-                        <label class="field-label">Đơn vị *</label>
-                        <input type="text" id="pub-unit" class="field-input" value="kg" required />
-                      </div>
-                    </div>
-                    <div class="field-row-2">
-                      <div>
-                        <label class="field-label">Đơn giá (VND) *</label>
-                        <input type="number" min="1000" id="pub-price" class="field-input num" required />
-                      </div>
-                      <div>
-                        <label class="field-label">Ngày thu hoạch *</label>
-                        <input type="date" id="pub-date" class="field-input" required />
-                      </div>
-                    </div>
-                    <div class="field-row-2">
-                      <div>
-                        <label class="field-label">Tỉnh / Vùng nuôi *</label>
-                        <input type="text" id="pub-province" class="field-input" value="Bạc Liêu" required />
-                      </div>
-                      <div>
-                        <label class="field-label">Địa chỉ xuất xứ *</label>
-                        <input type="text" id="pub-origin" class="field-input" value="Huyện Đông Hải, Tỉnh Bạc Liêu" required />
-                      </div>
-                    </div>
-                    <div>
-                      <label class="field-label">Mô tả lô hàng &amp; quy cách đóng gói</label>
-                      <textarea id="pub-desc" rows="2" class="field-input"></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-full" id="btn-submit-publish">
-                      Xác nhận đăng bán &amp; ký Smart Contract
-                    </button>
-                    <div id="publish-status" class="notice hidden"></div>
-                  </form>
-                </div>
+              <div class="spec-row">
+                <span class="spec-k">Kích cỡ trung bình</span>
+                <span class="spec-v num" id="res-size">—</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-k">Giá tham chiếu 05:00</span>
+                <span class="spec-v num" id="res-price" style="color:var(--emerald);">—</span>
               </div>
             </div>
+
+            <div id="res-grade-banner" class="notice notice-info"></div>
+            <div id="res-calib-banner" class="notice hidden"></div>
+
+            <div id="res-img-wrap" class="hidden" style="margin-top:10px;">
+              <div class="field-label">Ảnh đối chiếu kết quả</div>
+              <img id="res-annotated-img" style="width:100%; border-radius:12px; border:1px solid var(--border-subtle);" alt="Kết quả AI" />
+            </div>
+
+            <button type="button" class="btn btn-amber btn-full" id="btn-open-publish" style="margin-top:12px;">
+              Đăng bán lô này lên Sàn B2B
+            </button>
+
+            <div class="btn-grid-2" style="margin-top:8px; margin-bottom:0;">
+              <button type="button" class="btn btn-soft" id="btn-save-log">Lưu lịch sử</button>
+              <button type="button" class="btn btn-soft" id="btn-export-json">Xuất JSON</button>
+            </div>
+          </div>
+
+          <!-- Publish to B2B Web Form -->
+          <div class="card hidden" id="publish-card">
+            <div class="card-head">
+              <span class="card-title">Đăng bán lên Sàn B2B</span>
+              <span class="tag tag-ocean">Ký EIP-191</span>
+            </div>
+            <form id="publish-form" style="display:flex; flex-direction:column; gap:9px;">
+              <div>
+                <label class="field-label">Tên lô hàng niêm yết *</label>
+                <input type="text" id="pub-title" class="field-input" required />
+              </div>
+              <div class="field-row-2">
+                <div>
+                  <label class="field-label">Loài tôm *</label>
+                  <input type="text" id="pub-species" class="field-input" required />
+                </div>
+                <div>
+                  <label class="field-label">Chứng nhận</label>
+                  <select id="pub-cert" class="field-input">
+                    <option value="VietGAP">VietGAP</option>
+                    <option value="ASC">ASC</option>
+                    <option value="BAP">BAP</option>
+                    <option value="GlobalG.A.P">GlobalG.A.P</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row-3">
+                <div>
+                  <label class="field-label">Sản lượng *</label>
+                  <input type="number" step="0.1" min="1" id="pub-qty" class="field-input num" value="500" required />
+                </div>
+                <div>
+                  <label class="field-label">MOQ</label>
+                  <input type="number" step="0.1" min="0" id="pub-moq" class="field-input num" value="100" />
+                </div>
+                <div>
+                  <label class="field-label">Đơn vị *</label>
+                  <input type="text" id="pub-unit" class="field-input" value="kg" required />
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div>
+                  <label class="field-label">Đơn giá (VND) *</label>
+                  <input type="number" min="1000" id="pub-price" class="field-input num" required />
+                </div>
+                <div>
+                  <label class="field-label">Ngày thu hoạch *</label>
+                  <input type="date" id="pub-date" class="field-input" required />
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div>
+                  <label class="field-label">Tỉnh / Vùng nuôi *</label>
+                  <input type="text" id="pub-province" class="field-input" value="Bạc Liêu" required />
+                </div>
+                <div>
+                  <label class="field-label">Xuất xứ *</label>
+                  <input type="text" id="pub-origin" class="field-input" value="Huyện Đông Hải, Tỉnh Bạc Liêu" required />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Mô tả &amp; quy cách đóng gói</label>
+                <textarea id="pub-desc" rows="2" class="field-input"></textarea>
+              </div>
+              <button type="submit" class="btn btn-amber btn-full" id="btn-submit-publish">
+                Xác nhận đăng bán &amp; Ký Smart Contract
+              </button>
+              <div id="publish-status" class="notice hidden"></div>
+            </form>
           </div>
         </section>
 
         <!-- TAB 2: HISTORY -->
         <section id="tab-history" class="hidden">
-          <div class="panel">
-            <div class="panel-head">
-              <span class="panel-title">Danh sách lô đã kiểm định trên thiết bị</span>
-              <button type="button" id="btn-clear-history" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Xóa lịch sử</button>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Lô đã kiểm định</span>
+              <button type="button" id="btn-clear-history" class="btn btn-soft" style="padding:4px 10px; font-size:11px;">Xóa hết</button>
             </div>
-            <div class="panel-body">
-              <div id="history-list"></div>
-            </div>
+            <div id="history-list"></div>
           </div>
         </section>
 
         <!-- TAB 3: MARKET PRICES -->
         <section id="tab-prices" class="hidden">
-          <div class="panel">
-            <div class="panel-head">
-              <span class="panel-title">Bảng giá tôm thị trường 05:00 sáng (8 loài Việt Nam)</span>
-              <button type="button" id="btn-reload-prices" class="btn btn-outline" style="padding:5px 10px; font-size:12px;">Cập nhật</button>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Giá tôm 05:00 sáng</span>
+              <button type="button" id="btn-reload-prices" class="btn btn-soft" style="padding:4px 10px; font-size:11px;">Cập nhật</button>
             </div>
-            <div class="panel-body">
-              <div id="prices-list" style="font-size:13px; color:var(--ink-3);">Đang tải bảng giá...</div>
-            </div>
+            <div id="prices-list" style="font-size:12.5px; color:var(--text-muted);">Đang tải bảng giá...</div>
           </div>
         </section>
       </main>
-    </div>
 
-    <!-- Mobile Bottom Bar -->
-    <nav class="mobile-nav">
-      <button type="button" class="nav-item active" data-tab="counter">Kiểm đếm</button>
-      <button type="button" class="nav-item" data-tab="history">Lịch sử lô</button>
-      <button type="button" class="nav-item" data-tab="prices">Giá hôm nay</button>
-    </nav>
+      <!-- Native-style Bottom Tab Bar -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-item active" data-tab="counter">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Kiểm đếm
+        </button>
+        <button type="button" class="nav-item" data-tab="history">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Lịch sử lô
+        </button>
+        <button type="button" class="nav-item" data-tab="prices">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Giá 05:00
+        </button>
+      </nav>
+    </div>
   </div>
 
   <script src="/ethers.min.js"></script>

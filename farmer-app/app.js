@@ -21,11 +21,16 @@ const $ = (id) => document.getElementById(id);
 $("session-code").textContent = sessionCode;
 $("wm-left").textContent = sessionCode;
 
-// Update live clock in watermark
-setInterval(() => {
+// Update live clock in watermark & mobile status bar
+function updateClock() {
   const now = new Date();
   $("wm-right").textContent = now.toLocaleString("vi-VN");
-}, 1000);
+  if ($("phone-clock")) {
+    $("phone-clock").textContent = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  }
+}
+updateClock();
+setInterval(updateClock, 1000);
 
 // Try device GPS (fallback cleanly if blocked/desktop)
 if (navigator.geolocation) {
@@ -60,9 +65,9 @@ checkAiHealth();
 
 // Tab switching (syncs both desktop sidebar & mobile bottom nav + topbar title)
 const TAB_TITLES = {
-  counter: "Kiểm đếm băng chuyền & Đăng lô mới",
-  history: "Lô đã kiểm định",
-  prices: "Bảng giá tôm thị trường 05:00 sáng",
+  counter: "App Hộ Nuôi & Trại Giống",
+  history: "Lô Đã Kiểm Định",
+  prices: "Bảng Giá Tôm 05:00 Sáng",
 };
 
 document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
@@ -427,12 +432,12 @@ async function loadMarketPrices() {
         (p) => `
         <div class="list-row">
           <div>
-            <div style="font-weight:600; color:var(--ink);">${p.shrimp_type}</div>
-            <div style="font-size:11px; color:var(--ink-muted);">${p.size_tier} · ${p.province}</div>
+            <div style="font-weight:600; color:var(--text-primary);">${p.shrimp_type}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${p.size_tier} · ${p.province}</div>
           </div>
           <div style="text-align:right;">
-            <div class="num" style="font-weight:700; color:var(--ink);">${Number(p.price_vnd).toLocaleString("vi-VN")} đ/${p.unit}</div>
-            <div class="num" style="font-size:10.5px; color:${Number(p.change_pct || 0) >= 0 ? "var(--success)" : "var(--danger)"};">${Number(p.change_pct || 0) >= 0 ? "+" : ""}${Number(p.change_pct || 0).toFixed(2)}%</div>
+            <div class="num" style="font-weight:700; color:var(--emerald);">${Number(p.price_vnd).toLocaleString("vi-VN")} đ/${p.unit}</div>
+            <div class="num" style="font-size:10.5px; color:${Number(p.change_pct || 0) >= 0 ? "var(--emerald)" : "var(--red)"};">${Number(p.change_pct || 0) >= 0 ? "+" : ""}${Number(p.change_pct || 0).toFixed(2)}%</div>
           </div>
         </div>
       `,
