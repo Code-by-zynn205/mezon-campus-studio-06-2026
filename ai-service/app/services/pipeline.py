@@ -1654,8 +1654,16 @@ def run_pipeline_video(
     belt_roi_contours: List[np.ndarray] = []
     temporal_ctx: Optional[Dict] = None
 
+    has_cuda = False
+    try:
+        import torch
+        has_cuda = bool(torch.cuda.is_available())
+    except Exception:
+        has_cuda = False
+
     if not is_seed:
-        imgsz = max(imgsz, DEFAULT_IMAGE_IMGSZ)
+        # Trên GPU chạy 960px; trên CPU laptop giữ 640px để tăng tốc gấp ~4 lần mà vẫn giữ chuẩn nhận diện tôm thương phẩm
+        imgsz = max(imgsz, DEFAULT_IMAGE_IMGSZ) if has_cuda else min(max(int(imgsz), 512), 640)
         belt_roi_mask, belt_roi_bounds = compute_conveyor_belt_roi(video_path)
         if belt_roi_mask is not None:
             cnts_r, _ = cv2.findContours(belt_roi_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -1668,9 +1676,11 @@ def run_pipeline_video(
     total_raw_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
     is_fast_grader = bool(temporal_ctx is not None and temporal_ctx.get("green_belt_mask") is not None)
     if not is_seed and (0 < total_raw_frames <= 110 or is_fast_grader):
-        eff_stride = 1
+        eff_stride = 1 if has_cuda else 2
     else:
         eff_stride = 2 if output_video_path else max(2, int(vid_stride))
+    if not has_cuda and not output_video_path and total_raw_frames > 110:
+        eff_stride = max(eff_stride, max(3, total_raw_frames // 55))
     if is_seed and not output_video_path:
         eff_stride = max(4, eff_stride)
 
