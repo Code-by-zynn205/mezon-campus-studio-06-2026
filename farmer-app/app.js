@@ -359,7 +359,10 @@ $("btn-analyze").onclick = async () => {
 
     $("result-placeholder")?.classList.add("hidden");
     $("result-card").classList.remove("hidden");
-    showStatus("Hoàn tất kiểm đếm và định giá. Bạn có thể bấm 'Đăng bán lô này lên Sàn B2B' hoặc lưu lịch sử.");
+    showStatus("Hoàn tất kiểm đếm và định giá! Cuộn xuống bên dưới để xem Phiếu kết quả & Đăng bán.");
+    setTimeout(() => {
+      $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   } catch (err) {
     showStatus(`Lỗi gọi AI Service (:8000): ${err.message}. Hãy đảm bảo uvicorn main:app đang chạy ở cổng 8000.`, true);
   } finally {
