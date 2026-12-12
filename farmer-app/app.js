@@ -359,11 +359,18 @@ $("btn-analyze").onclick = async () => {
 
     $("result-placeholder")?.classList.add("hidden");
     $("result-card").classList.remove("hidden");
-    loadMarketPriceSources();
-    showStatus("Hoàn tất kiểm đếm và định giá! Cuộn xuống bên dưới để xem Phiếu kết quả & Đăng bán.");
+    showStatus("Hoàn tất nhận diện & đếm tôm! Đang kích hoạt AI cào giá trực tiếp theo đúng loài vừa phát hiện...");
     setTimeout(() => {
       $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
+    // Kích hoạt AI cào giá trực tiếp ngay lập tức theo đúng loài AI #1 vừa nhận diện
+    await runLivePriceLookupForSpecies({
+      species: data.predictedSpecies || "",
+      speciesLabel: $("res-species").textContent || "",
+      sizePerKg: data.sizePerKg ?? null,
+      averageSizeMm: data.averageSizeMm ?? null,
+    });
+    showStatus("Hoàn tất Chuỗi 3 AI (Phân loại → Đếm → Cào giá trực tiếp theo loài). Bạn có thể đăng bán ngay lên Sàn B2B!");
   } catch (err) {
     showStatus(`Lỗi gọi AI Service (:8000): ${err.message}. Hãy đảm bảo uvicorn main:app đang chạy ở cổng 8000.`, true);
   } finally {
@@ -467,13 +474,73 @@ function renderScrapedSourcesInto(containerEl, dateEl, latestRun, maxItems = 2) 
     .join("");
 }
 
+async function runLivePriceLookupForSpecies({ species, speciesLabel, sizePerKg, averageSizeMm }) {
+  const dateEl = $("res-price-date");
+  const boxEl = $("res-price-sources");
+  if (dateEl) dateEl.textContent = "Đang cào giá trực tiếp...";
+  if (boxEl) {
+    boxEl.innerHTML = `<span style="color:var(--text-muted);">Đang cào bài báo giá thị trường cho <strong>${speciesLabel || species}</strong>...</span>`;
+  }
+  try {
+    const params = new URLSearchParams();
+    if (species) params.set("species", species);
+    if (speciesLabel) params.set("species_label", speciesLabel);
+    if (sizePerKg != null) params.set("size_per_kg", String(sizePerKg));
+    if (averageSizeMm != null) params.set("average_size_mm", String(averageSizeMm));
+
+    const r = await fetch(`${BACKEND_API}/api/market-prices/live-lookup?${params.toString()}`);
+    const j = await r.json();
+    const live = j?.data || j;
+    if (!r.ok || !live) throw new Error(j?.message || "Lỗi cào giá trực tiếp");
+
+    if (live.priceVnd && Number(live.priceVnd) > 0) {
+      const unitLabel = live.unit === "con" ? "VND/con" : "VND/kg";
+      $("res-price").textContent = `${Number(live.priceVnd).toLocaleString("vi-VN")} ${unitLabel}`;
+      if (lastResult) {
+        lastResult.suggestedUnitPrice = Number(live.priceVnd);
+        lastResult.pricingUnit = unitLabel;
+        lastResult.livePriceLookup = live;
+      }
+    }
+
+    if (dateEl) {
+      dateEl.textContent = live.scrapedAt ? `Cào trực tiếp: ${fmtVnDate(live.scrapedAt)}` : "Vừa cào xong";
+    }
+
+    const articles = Array.isArray(live.articles) ? live.articles : [];
+    if (boxEl) {
+      if (!articles.length) {
+        boxEl.innerHTML = `<span style="color:var(--text-muted);">Chưa tìm thấy bài báo mới riêng cho ${live.speciesNameVi || speciesLabel}.</span>`;
+      } else {
+        boxEl.innerHTML = articles
+          .slice(0, 3)
+          .map((a) => {
+            const pub = a.publishedAt ? fmtVnDate(a.publishedAt) : fmtVnDate(live.scrapedAt);
+            return `
+              <a href="${a.url}" target="_blank" rel="noopener noreferrer"
+                 style="display:block; padding:6px 8px; border-radius:10px; background:rgba(238,250,255,0.85); border:1px solid var(--border-subtle); text-decoration:none; color:var(--ocean-700); line-height:1.35;">
+                <div style="font-weight:600; font-size:11.5px;">${a.title} &#8599;</div>
+                <div class="meta-mono" style="margin-top:2px;">${a.publisher || "Báo thị trường"} · Đăng: ${pub}</div>
+              </a>
+            `;
+          })
+          .join("");
+      }
+    }
+  } catch (err) {
+    if (dateEl) dateEl.textContent = "Lỗi cào trực tiếp";
+    if (boxEl) {
+      boxEl.innerHTML = `<span style="color:var(--red);">Không thể cào giá trực tiếp: ${err.message}</span>`;
+    }
+  }
+}
+
 async function loadMarketPriceSources() {
   try {
     const r = await fetch(`${BACKEND_API}/api/market-prices`);
     const j = await r.json();
     const latestRun = j?.data?.latestRun || j?.latestRun;
     if (latestRun) {
-      renderScrapedSourcesInto($("res-price-sources"), $("res-price-date"), latestRun, 2);
       renderScrapedSourcesInto($("prices-sources-box"), null, latestRun, 3);
     }
   } catch {}

@@ -976,11 +976,148 @@ export function startDaily5AmMarketScheduler() {
   }, 30000);
 }
 
+const SPECIES_LIVE_SEARCH_MAP = {
+  "Tom-Su": {
+    label: "Tôm Sú",
+    query: '"giá tôm sú" OR ("tôm sú" giá)',
+    keywords: ["tôm sú"],
+  },
+  "Tom-The-Chun-Trang": {
+    label: "Tôm Thẻ Chân Trắng",
+    query: '"giá tôm thẻ" OR ("tôm thẻ" giá)',
+    keywords: ["tôm thẻ"],
+  },
+  "Tom-Cang-Xanh": {
+    label: "Tôm Càng Xanh",
+    query: '"giá tôm càng xanh" OR ("tôm càng xanh" giá)',
+    keywords: ["tôm càng xanh", "càng xanh"],
+  },
+  "Tom-Hum": {
+    label: "Tôm Hùm",
+    query: '"giá tôm hùm" OR ("tôm hùm" giá)',
+    keywords: ["tôm hùm"],
+  },
+  "Tom-He": {
+    label: "Tôm He / Tôm Bạc Biển",
+    query: '"giá tôm he" OR "giá tôm bạc" OR ("tôm he" giá)',
+    keywords: ["tôm he", "tôm bạc"],
+  },
+  "Tom-Dat": {
+    label: "Tôm Đất",
+    query: '"giá tôm đất" OR ("tôm đất" giá)',
+    keywords: ["tôm đất"],
+  },
+  "Tom-Tit": {
+    label: "Tôm Tít / Bề Bề",
+    query: '"giá tôm tít" OR "giá bề bề" OR ("bề bề" giá)',
+    keywords: ["tôm tít", "bề bề"],
+  },
+  "Tom-Giong": {
+    label: "Tôm Giống (Post-Larvae)",
+    query: '"giá tôm giống" OR ("tôm giống" giá)',
+    keywords: ["tôm giống", "post"],
+  },
+};
+
+function resolveSpeciesSearchSpec(species, speciesLabel = "") {
+  const raw = String(species || "").trim();
+  if (SPECIES_LIVE_SEARCH_MAP[raw]) return { key: raw, ...SPECIES_LIVE_SEARCH_MAP[raw] };
+  const norm = `${raw} ${speciesLabel}`.toLowerCase();
+  if (norm.includes("sú") || norm.includes("monodon") || norm.includes("tiger")) return { key: "Tom-Su", ...SPECIES_LIVE_SEARCH_MAP["Tom-Su"] };
+  if (norm.includes("thẻ") || norm.includes("vannamei") || norm.includes("white")) return { key: "Tom-The-Chun-Trang", ...SPECIES_LIVE_SEARCH_MAP["Tom-The-Chun-Trang"] };
+  if (norm.includes("càng xanh") || norm.includes("rosenbergii") || norm.includes("river")) return { key: "Tom-Cang-Xanh", ...SPECIES_LIVE_SEARCH_MAP["Tom-Cang-Xanh"] };
+  if (norm.includes("hùm") || norm.includes("lobster")) return { key: "Tom-Hum", ...SPECIES_LIVE_SEARCH_MAP["Tom-Hum"] };
+  if (norm.includes("tôm he") || norm.includes("tôm bạc") || norm.includes("merguiensis") || norm.includes("tom-he")) return { key: "Tom-He", ...SPECIES_LIVE_SEARCH_MAP["Tom-He"] };
+  if (norm.includes("tôm đất") || norm.includes("tom-dat")) return { key: "Tom-Dat", ...SPECIES_LIVE_SEARCH_MAP["Tom-Dat"] };
+  if (norm.includes("tôm tít") || norm.includes("bề bề") || norm.includes("tom-tit")) return { key: "Tom-Tit", ...SPECIES_LIVE_SEARCH_MAP["Tom-Tit"] };
+  if (norm.includes("giống") || norm.includes("seed") || norm.includes("larvae") || norm.includes("pl")) return { key: "Tom-Giong", ...SPECIES_LIVE_SEARCH_MAP["Tom-Giong"] };
+  const fallbackName = speciesLabel || raw || "tôm nguyên liệu";
+  return {
+    key: raw || "Tom-The-Chun-Trang",
+    label: fallbackName,
+    query: `"giá ${fallbackName}"`,
+    keywords: [fallbackName.toLowerCase()],
+  };
+}
+
+/**
+ * Cào giá trực tiếp theo ĐÚNG LOÀI TÔM mà AI #1 vừa nhận diện ngay tại thời điểm Farmer kiểm định.
+ */
+export async function liveLookupPriceBySpecies({
+  species,
+  speciesLabel = "",
+  sizePerKg = null,
+  averageSizeMm = null,
+}) {
+  const spec = resolveSpeciesSearchSpec(species, speciesLabel);
+  const scrapedAt = new Date().toISOString();
+
+  // 1. Tra khung giá chuẩn theo đúng loài & kích cỡ từ Neon DB / Baseline
+  const marketRef = await lookupMarketBasePrice({
+    shrimpType: spec.key,
+    sizePerKg: sizePerKg != null && !Number.isNaN(Number(sizePerKg)) ? Number(sizePerKg) : null,
+    averageSizeMm: averageSizeMm != null && !Number.isNaN(Number(averageSizeMm)) ? Number(averageSizeMm) : null,
+  });
+
+  // 2. Cào nóng bài báo giá thị trường đúng loài tôm này qua Google News RSS
+  const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(spec.query)}&hl=vi&gl=VN&ceid=VN:vi`;
+  let articles = [];
+  try {
+    const res = await fetch(rssUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ShrimpChainLivePriceBot/2.0",
+        Accept: "application/xml,text/xml;q=0.9,*/*;q=0.8",
+      },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (res.ok) {
+      const xml = await res.text();
+      const parsed = [
+        ...xml.matchAll(
+          /<item>[\s\S]*?<title>(.*?)<\/title>[\s\S]*?<link>(.*?)<\/link>[\s\S]*?<pubDate>(.*?)<\/pubDate>(?:[\s\S]*?<source[^>]*>(.*?)<\/source>)?/g,
+        ),
+      ].map((m) => ({
+        title: stripHtmlText(m[1]),
+        url: stripHtmlText(m[2]),
+        publishedAt: stripHtmlText(m[3]),
+        publisher: stripHtmlText(m[4] || "Báo thị trường"),
+      }));
+
+      // Chỉ giữ bài viết có nhắc đúng tên loài tôm vừa nhận diện
+      const matched = parsed.filter((item) => {
+        const lower = item.title.toLowerCase();
+        return spec.keywords.some((kw) => lower.includes(kw));
+      });
+
+      const list = (matched.length ? matched : parsed)
+        .sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime())
+        .slice(0, 4);
+
+      articles = list;
+    }
+  } catch (err) {
+    console.warn(`[MarketAI] Live lookup RSS error for ${spec.key}:`, err.message);
+  }
+
+  return {
+    species: spec.key,
+    speciesNameVi: spec.label,
+    searchQuery: spec.query,
+    scrapedAt,
+    priceVnd: marketRef?.priceVnd ?? null,
+    unit: marketRef?.unit || (spec.key === "Tom-Giong" ? "con" : "kg"),
+    sizeTier: marketRef?.sizeTier || null,
+    province: marketRef?.province || "ĐBSCL",
+    articles,
+  };
+}
+
 export default {
   runDailyMarketScrape,
   getLatestMarketOverview,
   getMarketEvidenceArchive,
   lookupMarketBasePrice,
+  liveLookupPriceBySpecies,
   computeLotDynamicPricing,
   startDaily5AmMarketScheduler,
 };
